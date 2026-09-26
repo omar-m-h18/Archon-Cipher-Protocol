@@ -165,18 +165,42 @@ class TestSuite {
   }
 
   testZeroExternalDependencies() {
+    // Helper to test if a raw attribute points to an external remote server
+    const isExternal = (raw) => {
+      if (!raw) return false;
+      raw = raw.trim();
+      if (raw.startsWith('//')) return true;
+      if (raw.startsWith('http://') || raw.startsWith('https://')) {
+        try {
+          const targetUrl = new URL(raw, window.location.href);
+          // If on a web host (e.g. GitHub Pages), same-origin paths are local project assets
+          if (window.location.protocol.startsWith('http')) {
+            return targetUrl.origin !== window.location.origin;
+          }
+          // If running locally (file://), any http/https link is an external network call
+          return true;
+        } catch (e) {
+          return true;
+        }
+      }
+      return false; // Relative paths like "js/maps.js" or "css/workstation.css" are always local project assets
+    };
+
     // Scan all script tags
     const scripts = Array.from(document.querySelectorAll('script'));
-    const externalScripts = scripts.filter(s => s.src && (s.src.startsWith('http://') || s.src.startsWith('https://') || s.src.startsWith('//')));
-    this.assert("Zero-Download Constraint - Zero External Remote Scripts", externalScripts.length === 0, `Found: ${externalScripts.map(s => s.src).join(', ')}`);
+    const externalScripts = scripts.filter(s => isExternal(s.getAttribute('src')));
+    this.assert("Zero-Download Constraint - Zero External Remote Scripts", externalScripts.length === 0, `Found: ${externalScripts.map(s => s.getAttribute('src')).join(', ')}`);
 
     // Scan all stylesheet link tags
     const links = Array.from(document.querySelectorAll('link[rel="stylesheet"]'));
-    const externalLinks = links.filter(l => l.href && (l.href.startsWith('http://') || l.href.startsWith('https://') || l.href.startsWith('//')));
-    this.assert("Zero-Download Constraint - Zero External Remote Stylesheets", externalLinks.length === 0, `Found: ${externalLinks.map(l => l.href).join(', ')}`);
+    const externalLinks = links.filter(l => isExternal(l.getAttribute('href')));
+    this.assert("Zero-Download Constraint - Zero External Remote Stylesheets", externalLinks.length === 0, `Found: ${externalLinks.map(l => l.getAttribute('href')).join(', ')}`);
 
     // Scan for external font links
-    const fontLinks = links.filter(l => l.href && l.href.includes('fonts.googleapis.com'));
+    const fontLinks = links.filter(l => {
+      const href = (l.getAttribute('href') || '').toLowerCase();
+      return href.includes('fonts.googleapis.com') || href.includes('fonts.gstatic.com');
+    });
     this.assert("Zero-Download Constraint - Native Monospace Font Stack (No Google Fonts CDN)", fontLinks.length === 0);
   }
 

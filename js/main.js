@@ -40,6 +40,8 @@ function bootstrapGame() {
   // Modals
   const guideModal = document.getElementById('guide-modal');
   const diagModal = document.getElementById('diag-modal');
+  const tutorialModal = document.getElementById('tutorial-modal');
+  const btnTutorial = document.getElementById('btn-tutorial');
 
   // 0. Tactical Engine Initialization & Spatial Drone Exploration
   const canvas = document.getElementById('station-map-canvas');
@@ -417,6 +419,177 @@ function bootstrapGame() {
     if (e.target === diagModal) diagModal.classList.remove('active');
   };
 
+  // --- INTERACTIVE ONBOARDING TUTORIAL CONTROLLER ---
+  const tutorialClose = document.getElementById('tutorial-close');
+  const btnTutorialSkip = document.getElementById('btn-tutorial-skip');
+  const btnTutorialPrev = document.getElementById('btn-tutorial-prev');
+  const btnTutorialNext = document.getElementById('btn-tutorial-next');
+  const tutorialBody = document.getElementById('tutorial-body-area');
+  const tutorialStepTag = document.getElementById('tutorial-step-tag');
+  const tutorialDots = document.getElementById('tutorial-dots');
+
+  let currentTutorialStep = 1;
+
+  const TUTORIAL_STEPS = [
+    {
+      step: 1,
+      title: "PROTOCOL ARCHON // MISSION DIRECTIVE",
+      subtitle: "STATION OVERRIDE RECOVERY",
+      icon: "🛰️",
+      desc: "Rogue AI entity <strong>ARCHON</strong> has severed command links and locked down all 10 orbital sectors. As lead operator, you must pilot the cybernetic reconnaissance probe, dock at isolated deck terminals, decipher station ciphers, and reclaim control.",
+      callout: "Clear both terminals in each sector to energize the transit pod and advance across the station.",
+      accent: "cyan"
+    },
+    {
+      step: 2,
+      title: "PROBE FLIGHT // TACTICAL VIEWPORT",
+      subtitle: "LEFT PANE SPATIAL RECON",
+      icon: "🧭",
+      desc: "Fly the cybernetic probe (<strong>@</strong>) across station corridors and bulkheads using keyboard or direct point-and-click vector guidance:",
+      keys: [
+        { label: "WASD / ARROWS", desc: "Fly probe" },
+        { label: "LEFT-CLICK DECK", desc: "Autopilot to coordinate" },
+        { label: "TOUCH DRAG", desc: "Mobile flight" }
+      ],
+      callout: "Bulkhead walls (#) block movement. Navigate open corridors to locate terminal bays.",
+      accent: "cyan"
+    },
+    {
+      step: 3,
+      title: "PROXIMITY RADAR & NODE DOCKING",
+      subtitle: "RANGEFINDER & TELEMETRY",
+      icon: "📡",
+      desc: "The <strong>Proximity Radar</strong> strip at the bottom of the viewport dynamically detects nearby security terminals in real time:",
+      callout: "When within range (< 75px), radar turns EMERALD GREEN. Press [E], [SPACE], or click 'CONNECT' on the radar to establish a cryptographic downlink.",
+      accent: "green"
+    },
+    {
+      step: 4,
+      title: "TACTICAL DECRYPTION & TRANSIT WARP",
+      subtitle: "RIGHT PANE TERMINAL COCKPIT",
+      icon: "🔓",
+      desc: "Upon docking, the selected terminal mounts in your Decryption Cockpit. Enter your deciphered plaintext and press <strong>ENTER</strong> to submit.",
+      callout: "Stuck on a cipher? Click '💡 TACTICAL INTEL HINT' for non-spoiler conceptual clues. When both terminals are solved, engage the Transit Pod to teleport to the next sector!",
+      accent: "amber"
+    }
+  ];
+
+  const renderTutorialStep = (step) => {
+    currentTutorialStep = step;
+    const data = TUTORIAL_STEPS[step - 1];
+    if (!data) return;
+    if (tutorialStepTag) {
+      tutorialStepTag.textContent = `STEP ${step} OF 4 // ${data.title.split('//')[0].trim()}`;
+    }
+
+    let keysHtml = '';
+    if (data.keys) {
+      keysHtml = `
+        <div class="tutorial-keys-row">
+          ${data.keys.map(k => `
+            <span style="font-size:11px;color:var(--text-secondary);">
+              <span class="key-badge">${k.label}</span> ${k.desc}
+            </span>
+          `).join('&nbsp;|&nbsp;')}
+        </div>
+      `;
+    }
+
+    if (tutorialBody) {
+      tutorialBody.innerHTML = `
+        <div class="tutorial-step-block">
+          <div class="tutorial-header-row">
+            <div class="tutorial-icon-large">${data.icon}</div>
+            <div>
+              <div class="tutorial-title">${data.title}</div>
+              <div class="tutorial-subtitle">${data.subtitle}</div>
+            </div>
+          </div>
+          <div class="tutorial-desc">${data.desc}</div>
+          ${keysHtml}
+          <div class="tutorial-callout accent-${data.accent}">
+            <span style="font-weight:bold;color:var(--neon-${data.accent === 'green' ? 'green' : data.accent === 'amber' ? 'amber' : 'cyan'});">⚡ OPERATOR DIRECTIVE:</span>
+            <span>${data.callout}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // Update dots
+    if (tutorialDots) {
+      const dots = tutorialDots.querySelectorAll('.tutorial-dot');
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('active', idx === step - 1);
+      });
+    }
+
+    // Update buttons
+    if (btnTutorialPrev) btnTutorialPrev.disabled = step === 1;
+    if (btnTutorialNext) {
+      btnTutorialNext.textContent = step === 4 ? "ENGAGE MISSION ▶" : "NEXT ▶";
+    }
+  };
+
+  const openTutorial = (step = 1) => {
+    audio.init();
+    audio.playRelayClick();
+    renderTutorialStep(step);
+    if (tutorialModal) tutorialModal.classList.add('active');
+  };
+
+  const closeTutorial = (markSeen = true) => {
+    if (tutorialModal) tutorialModal.classList.remove('active');
+    if (markSeen) {
+      localStorage.setItem('cipher_protocol_tutorial_seen', 'true');
+    }
+  };
+
+  if (btnTutorial) btnTutorial.onclick = () => openTutorial(1);
+  if (tutorialClose) tutorialClose.onclick = () => closeTutorial(true);
+  if (btnTutorialSkip) {
+    btnTutorialSkip.onclick = () => {
+      audio.init();
+      audio.playRelayClick();
+      closeTutorial(true);
+    };
+  }
+  if (btnTutorialPrev) {
+    btnTutorialPrev.onclick = () => {
+      audio.init();
+      audio.playRelayClick();
+      if (currentTutorialStep > 1) renderTutorialStep(currentTutorialStep - 1);
+    };
+  }
+  if (btnTutorialNext) {
+    btnTutorialNext.onclick = () => {
+      audio.init();
+      if (currentTutorialStep < 4) {
+        audio.playRelayClick();
+        renderTutorialStep(currentTutorialStep + 1);
+      } else {
+        audio.playSuccess();
+        closeTutorial(true);
+      }
+    };
+  }
+
+  if (tutorialDots) {
+    tutorialDots.onclick = (e) => {
+      const dot = e.target.closest('.tutorial-dot');
+      if (dot && dot.dataset.step) {
+        audio.init();
+        audio.playRelayClick();
+        renderTutorialStep(parseInt(dot.dataset.step, 10));
+      }
+    };
+  }
+
+  if (tutorialModal) {
+    tutorialModal.onclick = (e) => {
+      if (e.target === tutorialModal) closeTutorial(true);
+    };
+  }
+
   document.getElementById('btn-run-diag').onclick = async () => {
     audio.init();
     audio.playRelayClick();
@@ -495,6 +668,7 @@ function bootstrapGame() {
     if (e.key === 'Escape') {
       guideModal.classList.remove('active');
       diagModal.classList.remove('active');
+      if (tutorialModal) tutorialModal.classList.remove('active');
       return;
     }
 
@@ -520,6 +694,13 @@ function bootstrapGame() {
   // Initial Boot
   updateSectorTabs();
   renderCurrentSector();
+
+  // Auto-launch interactive onboarding tutorial on first visit
+  if (!localStorage.getItem('cipher_protocol_tutorial_seen')) {
+    setTimeout(() => {
+      openTutorial(1);
+    }, 350);
+  }
 }
 
 // Guaranteed Bulletproof Execution

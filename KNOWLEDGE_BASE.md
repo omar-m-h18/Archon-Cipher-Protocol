@@ -270,6 +270,17 @@ Every active terminal across all 10 sectors includes an interactive `💡 TACTIC
 - **Non-Spoiler Guidance:** Advises operators on cipher methodology, alphabet transposition rules, and station subsystem lore.
 - **Fair Play:** Auto-solve bypasses (such as the legacy Sector 5A button) have been removed to preserve puzzle authenticity.
 
+### 10.2 Interactive Mission Onboarding Tutorial
+New operators are greeted with a high-impact, 4-step mission onboarding briefing:
+- **Auto-Boot Presentation:** Launches automatically on first session boot (`cipher_protocol_tutorial_seen` check).
+- **1-Click Skip & Dismiss:** Players can bypass the tutorial at any point using the `[SKIP TUTORIAL]` button or pressing `Escape`.
+- **4 Guided Stages:**
+  1. *Mission Directive:* Background on rogue AI Archon's station lockdown.
+  2. *Spatial Navigation:* Flight controls (`WASD`, arrow keys, click-to-fly).
+  3. *Proximity Radar & Docking:* Emerald green range detection and `E`/`Space` docking.
+  4. *Decryption Cockpit & Sector Warp:* Puzzle entry, hints, and Transit Pod teleportation.
+- **On-Demand Access:** A dedicated `[🎓 TUTORIAL]` button in the top navigation bar allows operators to review the briefing at any time.
+
 ---
 
 ## 11. Troubleshooting & Frequently Asked Questions

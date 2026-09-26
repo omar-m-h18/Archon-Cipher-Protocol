@@ -27,6 +27,7 @@
       <button class="btn-cyber" id="btn-export" title="Export save game to JSON">💾 EXPORT</button>
       <button class="btn-cyber" id="btn-import" title="Import save game from JSON">📁 IMPORT</button>
       <input type="file" id="file-import-input" accept=".json" style="display:none;">
+      <button class="btn-cyber" id="btn-tutorial" title="Launch Interactive Mission Onboarding Tutorial">🎓 TUTORIAL</button>
       <button class="btn-cyber" id="btn-guide" title="Cryptography Reference Handbook">📖 FIELD GUIDE</button>
       <button class="btn-cyber" id="btn-diag" title="Automated verification test runner">🧪 TESTS</button>
       <button class="btn-cyber btn-cyber-danger" id="btn-reset" title="Reset all game progress">↺ RESET</button>
@@ -152,6 +153,37 @@
       </div>
       <div style="display:flex;justify-content:flex-end;">
         <button class="btn-cyber btn-cyber-accent" id="btn-run-diag">RUN DIAGNOSTICS NOW</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Mission Onboarding Tutorial Modal -->
+  <div class="simple-modal-backdrop" id="tutorial-modal">
+    <div class="simple-modal-card tutorial-modal-card">
+      <!-- Tutorial Top Bar -->
+      <div class="tutorial-top-bar">
+        <div class="tutorial-step-tag" id="tutorial-step-tag">STEP 1 OF 4 // MISSION DIRECTIVE</div>
+        <button class="btn-cyber" id="tutorial-close" title="Close / Skip tutorial">&times; SKIP</button>
+      </div>
+
+      <!-- Tutorial Dynamic Content Area -->
+      <div class="tutorial-body-area" id="tutorial-body-area">
+        <!-- Rendered dynamically by js/main.js -->
+      </div>
+
+      <!-- Tutorial Progress & Actions Footer -->
+      <div class="tutorial-footer-bar">
+        <div class="tutorial-dots-wrap" id="tutorial-dots">
+          <span class="tutorial-dot active" data-step="1"></span>
+          <span class="tutorial-dot" data-step="2"></span>
+          <span class="tutorial-dot" data-step="3"></span>
+          <span class="tutorial-dot" data-step="4"></span>
+        </div>
+        <div class="tutorial-btn-group">
+          <button class="btn-cyber" id="btn-tutorial-skip">SKIP ALL</button>
+          <button class="btn-cyber" id="btn-tutorial-prev" disabled>◀ PREV</button>
+          <button class="btn-cyber btn-cyber-accent" id="btn-tutorial-next">NEXT ▶</button>
+        </div>
       </div>
     </div>
   </div>

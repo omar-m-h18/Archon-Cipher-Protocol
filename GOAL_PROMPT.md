@@ -141,6 +141,18 @@ This combines the spatial tension and exploration of a sci-fi dungeon crawler wi
   - Every terminal across all 10 sectors (S01A to S10C) must provide a collapsible `💡 TACTICAL INTEL HINT` drawer.
   - Hints must provide conceptual guidance (cipher methodology, alphabet displacement, linguistic structure, lore clues) without ever disclosing the raw answer string.
 
+### 📦 MODULE 8: Tactical Onboarding & Interactive Mission Briefing Tutorial (`index.html`, `js/main.js`, `css/workstation.css`)
+- **First-Run Auto-Launch**:
+  - Automatically activates on game bootstrap for uninitiated operators (`cipher_protocol_tutorial_seen` check).
+  - Can be skipped immediately at any step via `[SKIP TUTORIAL]` or the `Escape` key.
+- **4-Step High-Impact Guided Briefing**:
+  - Step 1: Directive & Station Lore (AI Archon lockdown).
+  - Step 2: Spatial Navigation (WASD/Arrows/Click-to-fly).
+  - Step 3: Proximity Radar & Terminal Docking (Range thresholds, `E`/`Space`).
+  - Step 4: Tactical Decryption & Sector Warp (Ciphers, hints, Transit Pod).
+- **On-Demand Replay**:
+  - Dedicated `#btn-tutorial` button in the header bar allows players to re-launch the briefing at any time.
+
 ---
 
 ## 5. Definition of Done & Success Criteria
@@ -149,6 +161,8 @@ This combines the spatial tension and exploration of a sci-fi dungeon crawler wi
 2. **Tactile Docking**: Moving within range of `[A]` or `[B]` triggers the Proximity Radar; pressing `E` or clicking docks the drone and opens the terminal mini-game seamlessly in the side deck.
 3. **Dual Terminal Clearance**: Solving both terminals in a sector illuminates the Transit Pod `[T]`, allowing the probe to fly into the airlock and warp to the next sector.
 4. **Universal Hints & Fair Progression**: All 20 terminals feature interactive non-spoiler tactical hints. Zero auto-solve buttons exist; S5A requires genuine decryption.
-5. **Zero Download & Offline Localhost Parity**: Operates 100% offline via `file://index.html` with zero external network requests.
-6. **All Tests Pass**: Built-in verification test suite passes with 100% operational status.
+5. **Interactive Mission Tutorial**: High-impact 4-step onboarding launches on first boot, supports 1-click skipping, and can be reviewed anytime via the header `[TUTORIAL]` button.
+6. **Zero Download & Offline Localhost Parity**: Operates 100% offline via `file://index.html` with zero external network requests.
+7. **All Tests Pass**: Built-in verification test suite passes with 100% operational status.
+
 
