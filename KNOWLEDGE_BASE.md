@@ -135,10 +135,9 @@ Implemented in [`js/puzzles.js`](file:///C:/Users/LENOVO/Documents/antigravity/c
   - *Ciphertext:* `DETPYRCNED` $\rightarrow$ *Solution:* `ENCRYPTED`
 
 ### Sector 05: Propulsion (Ion Thrusters & Vector Nozzles)
-- **Terminal A (Ion Drive Injection):** Multi-byte Caesar cipher (Shift $+4$).
-  - *Ciphertext:* `IRUFH` $\rightarrow$ *Solution:* `FORCE`
-- **Terminal B (Thrust Vectoring):** Reversed coordinate string.
-  - *Ciphertext:* `NOISLUPORP` $\rightarrow$ *Solution:* `PROPULSION`
+- **Terminal A (Ion Drive Injection):** Symmetric ROT13 cipher packet decoding ($A \leftrightarrow N$).
+  - *Target:* `QUANTUM LINK ACTIVE` (Manual input required; auto-solve bypass removed; equipped with tactical hint).
+- **Terminal B (Thrust Vectoring):** Power wattage sub-station slider calibration ($100\text{ MW}$).
 
 ### Sector 06: Shield Generator (Deflector Array & Harmonic Emitters)
 - **Terminal A (Harmonic Frequency):** Caesar cipher (Shift $+6$).
@@ -264,6 +263,12 @@ Located in [`bundle.py`](file:///C:/Users/LENOVO/Documents/antigravity/cipher-pr
 | `Enter` | Puzzle Inputs | Submit answer or attempt Wordle/Cipher guess |
 | `Escape` | Global | Close Field Guide, Diagnostics, or active modals |
 | `Sector Tabs (1-10)` | Header Bar | Switch between currently unlocked station sectors |
+| `💡 TACTICAL INTEL HINT` | Terminal Card | Toggle collapsible advisory hint drawer without revealing raw answer |
+
+### 10.1 Universal Tactical Intel Hints
+Every active terminal across all 10 sectors includes an interactive `💡 TACTICAL INTEL HINT` toggle drawer. 
+- **Non-Spoiler Guidance:** Advises operators on cipher methodology, alphabet transposition rules, and station subsystem lore.
+- **Fair Play:** Auto-solve bypasses (such as the legacy Sector 5A button) have been removed to preserve puzzle authenticity.
 
 ---
 

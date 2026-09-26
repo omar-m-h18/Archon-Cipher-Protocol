@@ -41,26 +41,87 @@ class PuzzleManager {
       return;
     }
 
-    // Render interactive puzzle by sector & node
-    if (sectorNum === 1 && nodeType === 'A') this.renderS1A(container);
-    else if (sectorNum === 1 && nodeType === 'B') this.renderS1B(container);
-    else if (sectorNum === 2 && nodeType === 'A') this.renderS2A(container);
-    else if (sectorNum === 2 && nodeType === 'B') this.renderS2B(container);
-    else if (sectorNum === 3 && nodeType === 'A') this.renderS3A(container);
-    else if (sectorNum === 3 && nodeType === 'B') this.renderS3B(container);
-    else if (sectorNum === 4 && nodeType === 'A') this.renderS4A(container);
-    else if (sectorNum === 4 && nodeType === 'B') this.renderS4B(container);
-    else if (sectorNum === 5 && nodeType === 'A') this.renderS5A(container);
-    else if (sectorNum === 5 && nodeType === 'B') this.renderS5B(container);
-    else if (sectorNum === 6 && nodeType === 'A') this.renderS6A(container);
-    else if (sectorNum === 6 && nodeType === 'B') this.renderS6B(container);
-    else if (sectorNum === 7 && nodeType === 'A') this.renderS7A(container);
-    else if (sectorNum === 7 && nodeType === 'B') this.renderS7B(container);
-    else if (sectorNum === 8 && nodeType === 'A') this.renderS8A(container);
-    else if (sectorNum === 8 && nodeType === 'B') this.renderS8B(container);
-    else if (sectorNum === 9 && nodeType === 'A') this.renderS9A(container);
-    else if (sectorNum === 9 && nodeType === 'B') this.renderS9B(container);
-    else if (sectorNum === 10 && nodeType === 'C') this.renderS10(container);
+    const puzzleMount = document.createElement('div');
+    puzzleMount.className = 'puzzle-mount-slot';
+    container.appendChild(puzzleMount);
+
+    // Render interactive puzzle by sector & node into puzzleMount
+    if (sectorNum === 1 && nodeType === 'A') this.renderS1A(puzzleMount);
+    else if (sectorNum === 1 && nodeType === 'B') this.renderS1B(puzzleMount);
+    else if (sectorNum === 2 && nodeType === 'A') this.renderS2A(puzzleMount);
+    else if (sectorNum === 2 && nodeType === 'B') this.renderS2B(puzzleMount);
+    else if (sectorNum === 3 && nodeType === 'A') this.renderS3A(puzzleMount);
+    else if (sectorNum === 3 && nodeType === 'B') this.renderS3B(puzzleMount);
+    else if (sectorNum === 4 && nodeType === 'A') this.renderS4A(puzzleMount);
+    else if (sectorNum === 4 && nodeType === 'B') this.renderS4B(puzzleMount);
+    else if (sectorNum === 5 && nodeType === 'A') this.renderS5A(puzzleMount);
+    else if (sectorNum === 5 && nodeType === 'B') this.renderS5B(puzzleMount);
+    else if (sectorNum === 6 && nodeType === 'A') this.renderS6A(puzzleMount);
+    else if (sectorNum === 6 && nodeType === 'B') this.renderS6B(puzzleMount);
+    else if (sectorNum === 7 && nodeType === 'A') this.renderS7A(puzzleMount);
+    else if (sectorNum === 7 && nodeType === 'B') this.renderS7B(puzzleMount);
+    else if (sectorNum === 8 && nodeType === 'A') this.renderS8A(puzzleMount);
+    else if (sectorNum === 8 && nodeType === 'B') this.renderS8B(puzzleMount);
+    else if (sectorNum === 9 && nodeType === 'A') this.renderS9A(puzzleMount);
+    else if (sectorNum === 9 && nodeType === 'B') this.renderS9B(puzzleMount);
+    else if (sectorNum === 10 && nodeType === 'C') this.renderS10(puzzleMount);
+
+    // Attach Universal Tactical Intel Hint Drawer
+    this.appendHintDrawer(container, sectorNum, nodeType);
+  }
+
+  getTerminalHint(sec, node) {
+    const hints = {
+      "1A": "Phase shift key is between 1 and 6. The first letter 'W' shifts backward by 4 positions to decode into 'S'.",
+      "1B": "The transmission was captured in reverse temporal order. Read the characters backward from right to left.",
+      "2A": "Station security failsafe designation (12 characters). First word begins with 'P'; second word is a numerical digit.",
+      "2B": "5-bit binary bus representing integer 22. Bit weights are 16, 8, 4, 2, 1. Exactly 3 switches should be ON.",
+      "3A": "Curved celestial trajectory of the station around Earth (5 letters). Begins with 'O' and ends with 'T'.",
+      "3B": "Ancient Greek title for 'ruler' or 'master'; designation of the rogue station AI core. Unscramble C-R-O-A-N-H.",
+      "4A": "The AI identity discovered in Sector 3 (6 letters). Starts with 'A' and ends with 'N'. Use color feedback to home in on letters.",
+      "4B": "All vowels (A, E, I, O, U) were stripped. The first word is 'COOLING', referring to thermal management systems.",
+      "5A": "ROT13 rotates each letter forward by 13 positions (A↔N, B↔O, C↔P, D↔Q). 'D' rotates to 'Q', 'H' to 'U', 'N' to 'A'.",
+      "5B": "Calibrate the power level. Move the energy wattage slider to match the required grid resonance (100 MW).",
+      "6A": "Defensive energy barrier protecting the station hull. Caesar shift is +6. 'Y' rotated back 6 steps is 'S'.",
+      "6B": "System that turns aside or bends incoming radiation beams away from bulkheads. Starts with 'D'.",
+      "7A": "Atbash is a reciprocal mirror cipher: A↔Z, B↔Y, C↔X. Decode 'HXRVMXV' by mirroring each letter in the alphabet.",
+      "7B": "Detailed examination of station structural elements. Reverse the letter sequence of 'SISYLAN'.",
+      "8A": "Designated lock point for railgun guidance. Caesar shift +7. 'A' in ciphertext corresponds to plaintext 'T'.",
+      "8B": "Electromagnetic kinetic weapon battery. 7 letters; begins with 'R' and ends with 'N'.",
+      "9A": "Pertaining to stars and astronomical navigation. 7 letters; contains a double 'L'.",
+      "9B": "Process of plotting warp trajectories across star sectors. Symmetric ROT13: 'A'↔'N', 'N'↔'A'.",
+      "10C": "Master passkey format: [POW_OF_TWO]-[AI_NAME]. 2^12 combined with the rogue AI designation from Sector 3."
+    };
+    return hints[`${sec}${node}`] || "Analyze the cipher pattern and station subsystem designation to decrypt the signal.";
+  }
+
+  appendHintDrawer(container, sectorNum, nodeType) {
+    const hint = this.getTerminalHint(sectorNum, nodeType);
+    const wrap = document.createElement('div');
+    wrap.className = 'terminal-hint-container';
+    wrap.innerHTML = `
+      <button type="button" class="btn-hint-toggle" id="btn-toggle-hint">
+        <span class="hint-bulb">💡</span> TACTICAL INTEL HINT
+      </button>
+      <div class="terminal-hint-drawer" id="term-hint-drawer" style="display:none;">
+        <div class="hint-header">🔒 INTEL ADVISORY // SEC ${String(sectorNum).padStart(2, '0')}[${nodeType}]</div>
+        <div class="hint-text">${hint}</div>
+      </div>
+    `;
+
+    const btn = wrap.querySelector('#btn-toggle-hint');
+    const drawer = wrap.querySelector('#term-hint-drawer');
+    btn.onclick = () => {
+      const isVisible = drawer.style.display !== 'none';
+      drawer.style.display = isVisible ? 'none' : 'block';
+      btn.classList.toggle('active', !isVisible);
+      btn.innerHTML = isVisible
+        ? '<span class="hint-bulb">💡</span> TACTICAL INTEL HINT'
+        : '<span class="hint-bulb">💡</span> HIDE INTEL HINT';
+      if (this.audio) this.audio.playRelayClick();
+    };
+
+    container.appendChild(wrap);
   }
 
   triggerSolve(sectorNum, nodeType, log) {
@@ -442,13 +503,10 @@ class PuzzleManager {
     const enc = SECTOR_DATA[5].p1_enc;
 
     c.innerHTML = `
-      <div class="puzzle-instruction">Packet encoded via symmetric ROT13 (Shift 13). Rotate 13 steps to decode:</div>
+      <div class="puzzle-instruction">Packet encoded via symmetric ROT13 (Shift 13). Rotate 13 positions in the alphabet to decipher:</div>
       <div class="puzzle-interactive-area">
         <div style="font-size:11px;color:var(--text-muted);width:100%;">ROT13 PACKET: <strong style="color:var(--neon-cyan);">${enc}</strong></div>
-        <div style="display:flex;gap:8px;width:100%;">
-          <input type="text" class="input-cyber" id="s5a-inp" placeholder="DECODED TEXT...">
-          <button class="btn-cyber" id="s5a-rot">EXECUTE ROT13</button>
-        </div>
+        <input type="text" class="input-cyber" id="s5a-inp" placeholder="TYPE DECODED PHRASE...">
         <button class="btn-cyber btn-cyber-accent" id="s5a-btn" style="width:100%;">VALIDATE CONDUIT</button>
       </div>
     `;
@@ -457,16 +515,14 @@ class PuzzleManager {
     inp.onkeydown = (e) => {
       if (e.key === 'Enter') c.querySelector('#s5a-btn').click();
     };
-    c.querySelector('#s5a-rot').onclick = () => {
-      inp.value = caesarCipher(enc, 13);
-      if (this.audio) this.audio.playRelayClick();
-    };
 
     c.querySelector('#s5a-btn').onclick = () => {
       if (inp.value.trim().toUpperCase() === target) {
         this.triggerSolve(5, 'A', `SECTOR 05 [A]: Decoded ROT13 packet: "${target}"`);
       } else {
         if (this.audio) this.audio.playError();
+        inp.style.borderColor = 'var(--neon-red)';
+        setTimeout(() => { inp.style.borderColor = ''; }, 400);
       }
     };
   }

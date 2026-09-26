@@ -133,6 +133,14 @@ This combines the spatial tension and exploration of a sci-fi dungeon crawler wi
   - State persistence and dual-key `localStorage` roundtrips.
   - Cryptographic cipher correctness across all 10 sectors.
 
+### 📦 MODULE 7: Universal Tactical Hint Subsystem & Anti-Cheat Remediation (`js/puzzles.js`, `css/workstation.css`)
+- **Anti-Free-Pass Invariant**:
+  - Strictly no auto-solve buttons or one-click bypasses in any terminal mini-game.
+  - Remediate Sector 05 Terminal A: Remove the `#s5a-rot` ("EXECUTE ROT13") auto-solver that filled in the answer. Require manual decryption and input validation.
+- **Universal Non-Spoiler Tactical Hints**:
+  - Every terminal across all 10 sectors (S01A to S10C) must provide a collapsible `💡 TACTICAL INTEL HINT` drawer.
+  - Hints must provide conceptual guidance (cipher methodology, alphabet displacement, linguistic structure, lore clues) without ever disclosing the raw answer string.
+
 ---
 
 ## 5. Definition of Done & Success Criteria
@@ -140,5 +148,7 @@ This combines the spatial tension and exploration of a sci-fi dungeon crawler wi
 1. **Smooth 60 FPS Exploration**: The probe `@` flies smoothly across the deck with keyboard, mouse, or touch, leaving thruster particle trails and illuminating bulkheads with its scanner beam.
 2. **Tactile Docking**: Moving within range of `[A]` or `[B]` triggers the Proximity Radar; pressing `E` or clicking docks the drone and opens the terminal mini-game seamlessly in the side deck.
 3. **Dual Terminal Clearance**: Solving both terminals in a sector illuminates the Transit Pod `[T]`, allowing the probe to fly into the airlock and warp to the next sector.
-4. **Zero Download & Offline Localhost Parity**: Operates 100% offline via `file://index.html` with zero external network requests.
-5. **All Tests Pass**: Built-in verification test suite passes with 100% operational status.
+4. **Universal Hints & Fair Progression**: All 20 terminals feature interactive non-spoiler tactical hints. Zero auto-solve buttons exist; S5A requires genuine decryption.
+5. **Zero Download & Offline Localhost Parity**: Operates 100% offline via `file://index.html` with zero external network requests.
+6. **All Tests Pass**: Built-in verification test suite passes with 100% operational status.
+
