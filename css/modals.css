@@ -1,0 +1,686 @@
+/* Cipher Protocol - Holographic Modals & Puzzle Mini-Games */
+
+/* ==========================================================================
+   Base Modal Overlay & Holographic Window
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(4, 7, 12, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease-snappy);
+}
+
+.modal-backdrop.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 680px;
+  max-height: 90vh;
+  background: var(--bg-surface);
+  border: 1px solid var(--neon-cyan);
+  border-radius: 4px;
+  box-shadow: 0 0 30px rgba(0, 240, 255, 0.25), inset 0 0 15px rgba(0, 240, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: scale(0.96) translateY(10px);
+  transition: transform 0.25s var(--ease-snappy);
+  position: relative;
+}
+
+.modal-backdrop.active .modal-card {
+  transform: scale(1) translateY(0);
+}
+
+/* Card Header */
+.modal-header {
+  padding: 12px 18px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-dim);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.modal-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 2px;
+  background: rgba(0, 240, 255, 0.15);
+  color: var(--neon-cyan);
+  border: 1px solid var(--neon-cyan);
+}
+
+.modal-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.modal-close-btn {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-dim);
+  color: var(--text-muted);
+  border-radius: 2px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.modal-close-btn:hover {
+  border-color: var(--neon-red);
+  color: var(--neon-red);
+  box-shadow: 0 0 8px var(--neon-red-glow);
+}
+
+/* Card Body & Footer */
+.modal-body {
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal-footer {
+  padding: 12px 18px;
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border-dim);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-hint-text {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Common Info Panels inside Modals */
+.info-box {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-dim);
+  border-radius: 3px;
+  padding: 12px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.info-box.highlight {
+  border-color: rgba(0, 240, 255, 0.3);
+  background: rgba(0, 240, 255, 0.04);
+}
+
+/* ==========================================================================
+   Start Menu Specific Styles
+   ========================================================================== */
+.ascii-banner-art {
+  font-size: 10px;
+  line-height: 1.15;
+  color: var(--neon-cyan);
+  white-space: pre;
+  text-align: center;
+  font-weight: bold;
+  text-shadow: 0 0 8px var(--neon-cyan-glow);
+  padding: 8px 0;
+  overflow-x: auto;
+}
+
+.start-menu-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.menu-option-btn {
+  padding: 14px 16px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-dim);
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  transition: all 0.2s ease;
+}
+
+.menu-option-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 12px var(--neon-cyan-glow);
+}
+
+.menu-option-btn.primary {
+  border-color: var(--neon-amber);
+  color: var(--neon-amber);
+}
+
+.menu-option-btn.primary:hover {
+  background: rgba(255, 183, 3, 0.15);
+  box-shadow: 0 0 14px var(--neon-amber-glow);
+  color: #fff;
+}
+
+.save-transfer-bar {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+/* ==========================================================================
+   Level Selector Hub Styles
+   ========================================================================== */
+.sectors-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  max-height: 340px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.sector-card-btn {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-dim);
+  border-radius: 3px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  transition: all 0.2s ease;
+}
+
+.sector-card-btn.unlocked:hover {
+  background: var(--bg-hover);
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 10px var(--neon-cyan-glow);
+}
+
+.sector-card-btn.cleared {
+  border-color: rgba(0, 255, 102, 0.4);
+  background: rgba(0, 255, 102, 0.05);
+}
+
+.sector-card-btn.current {
+  border-color: var(--neon-amber);
+  box-shadow: 0 0 10px var(--neon-amber-glow);
+}
+
+.sector-card-btn.locked {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.sector-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sector-card-title {
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+.sector-card-status {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+
+.sector-card-status.cleared {
+  background: rgba(0, 255, 102, 0.15);
+  color: var(--neon-green);
+}
+
+.sector-card-status.unlocked {
+  background: rgba(255, 183, 3, 0.15);
+  color: var(--neon-amber);
+}
+
+.sector-card-status.locked {
+  background: rgba(255, 51, 68, 0.1);
+  color: var(--neon-red);
+}
+
+.recovered-logs-box {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-dim);
+  border-radius: 3px;
+  padding: 10px;
+  max-height: 140px;
+  overflow-y: auto;
+}
+
+.log-entry-item {
+  font-size: 11px;
+  color: var(--neon-green);
+  padding: 3px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ==========================================================================
+   Puzzle 1: Caesar Frequency Dial & Tuner
+   ========================================================================== */
+.tuner-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+}
+
+.scrambled-box {
+  width: 100%;
+  background: #05080d;
+  border: 1px solid var(--border-dim);
+  border-radius: 3px;
+  padding: 12px;
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+}
+
+.decoded-stream-box {
+  width: 100%;
+  background: #070e17;
+  border: 1px solid var(--border-dim);
+  border-radius: 3px;
+  padding: 14px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--text-primary);
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.decoded-stream-box.locked {
+  border-color: var(--neon-green);
+  color: var(--neon-green);
+  background: rgba(0, 255, 102, 0.1);
+  box-shadow: 0 0 20px var(--neon-green-glow);
+}
+
+.dial-controls {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: center;
+}
+
+.dial-slider {
+  flex: 1;
+  -webkit-appearance: none;
+  height: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-dim);
+  border-radius: 4px;
+  outline: none;
+}
+
+.dial-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 2px;
+  background: var(--neon-cyan);
+  cursor: pointer;
+  box-shadow: 0 0 10px var(--neon-cyan);
+}
+
+.dial-shift-badge {
+  min-width: 70px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--neon-amber);
+}
+
+/* ==========================================================================
+   Puzzle 2: Audio Echo Reversal
+   ========================================================================== */
+#audio-waveform-canvas {
+  width: 100%;
+  height: 80px;
+  background: #05080d;
+  border: 1px solid var(--border-dim);
+  border-radius: 3px;
+}
+
+.cyber-input-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.cyber-text-input {
+  width: 100%;
+  padding: 12px 14px;
+  background: #05080d;
+  border: 1px solid var(--border-dim);
+  border-radius: 3px;
+  font-size: 14px;
+  color: var(--text-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  transition: border-color 0.2s ease;
+}
+
+.cyber-text-input:focus {
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 10px var(--neon-cyan-glow);
+}
+
+/* ==========================================================================
+   Puzzle 3: Directive Cryptanalysis (Hangman)
+   ========================================================================== */
+.directive-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  padding: 10px 0;
+}
+
+.directive-char-cell {
+  width: 32px;
+  height: 38px;
+  background: #070e17;
+  border: 1px solid var(--border-dim);
+  border-bottom: 3px solid var(--neon-cyan);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.directive-char-cell.space {
+  width: 16px;
+  border: none;
+  background: transparent;
+}
+
+.directive-char-cell.revealed {
+  color: var(--neon-green);
+  border-bottom-color: var(--neon-green);
+  box-shadow: 0 0 10px var(--neon-green-glow);
+}
+
+.shield-gauge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+}
+
+.shield-cell {
+  width: 24px;
+  height: 12px;
+  background: var(--neon-amber);
+  border-radius: 2px;
+  box-shadow: 0 0 6px var(--neon-amber);
+  transition: all 0.3s ease;
+}
+
+.shield-cell.depleted {
+  background: var(--border-dim);
+  box-shadow: none;
+}
+
+/* Virtual Cyber Keyboard */
+.cyber-keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.kb-row {
+  display: flex;
+  gap: 4px;
+}
+
+.kb-key {
+  width: 36px;
+  height: 38px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-dim);
+  border-radius: 3px;
+  font-weight: 700;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.kb-key:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--neon-cyan);
+}
+
+.kb-key.hit {
+  background: rgba(0, 255, 102, 0.2);
+  border-color: var(--neon-green);
+  color: var(--neon-green);
+}
+
+.kb-key.miss {
+  opacity: 0.3;
+  cursor: not-allowed;
+  border-color: transparent;
+}
+
+/* ==========================================================================
+   Puzzle 4: Binary Power Relays
+   ========================================================================== */
+.relays-board {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  padding: 16px 0;
+}
+
+.relay-switch-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.relay-toggle-btn {
+  width: 46px;
+  height: 68px;
+  background: #080d14;
+  border: 2px solid var(--border-dim);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.relay-toggle-btn.state-1 {
+  border-color: var(--neon-green);
+  box-shadow: 0 0 15px var(--neon-green-glow);
+}
+
+.relay-indicator-light {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #1b2838;
+  transition: all 0.2s ease;
+}
+
+.relay-toggle-btn.state-1 .relay-indicator-light {
+  background: var(--neon-green);
+  box-shadow: 0 0 10px var(--neon-green);
+}
+
+.relay-val-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.relay-toggle-btn.state-1 .relay-val-label {
+  color: var(--neon-green);
+}
+
+/* ==========================================================================
+   Puzzle 5: Cyber Wordle Matrix
+   ========================================================================== */
+.wordle-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+.wordle-row {
+  display: flex;
+  gap: 6px;
+}
+
+.wordle-tile {
+  width: 44px;
+  height: 44px;
+  background: #070e17;
+  border: 2px solid var(--border-dim);
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-transform: uppercase;
+  transition: all 0.3s ease;
+}
+
+.wordle-tile.green {
+  background: #0c3822;
+  border-color: var(--neon-green);
+  color: #fff;
+  box-shadow: 0 0 10px var(--neon-green-glow);
+}
+
+.wordle-tile.yellow {
+  background: #3b2f0a;
+  border-color: var(--neon-amber);
+  color: #fff;
+  box-shadow: 0 0 10px var(--neon-amber-glow);
+}
+
+.wordle-tile.gray {
+  background: #121822;
+  border-color: #1e2838;
+  color: #61758f;
+}
+
+/* ==========================================================================
+   Drag & Drop / Reorderable Word / Glyph Chips
+   ========================================================================== */
+.chips-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  padding: 10px 0;
+}
+
+.interactive-chip {
+  padding: 8px 14px;
+  background: var(--bg-panel);
+  border: 1px solid var(--neon-cyan);
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--neon-cyan);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.interactive-chip:hover {
+  background: rgba(0, 240, 255, 0.2);
+  box-shadow: 0 0 10px var(--neon-cyan-glow);
+}
+
+.interactive-chip.slotted {
+  background: rgba(0, 255, 102, 0.15);
+  border-color: var(--neon-green);
+  color: var(--neon-green);
+}
+
+/* ==========================================================================
+   Victory Screen & Fireworks
+   ========================================================================== */
+#victory-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.victory-banner {
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--neon-green);
+  text-shadow: 0 0 15px var(--neon-green-glow);
+  margin-bottom: 8px;
+}

@@ -1,0 +1,87 @@
+/* CRT Shader & Phosphor Overlays */
+
+.crt-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9999;
+  transition: opacity 0.3s ease;
+}
+
+/* Scanlines */
+.crt-overlay::before {
+  content: " ";
+  display: block;
+  position: absolute;
+  top: 0; left: 0; bottom: 0; right: 0;
+  background: linear-gradient(
+    rgba(18, 16, 16, 0) 50%, 
+    rgba(0, 0, 0, 0.28) 50%
+  ), 
+  linear-gradient(
+    90deg,
+    rgba(255, 0, 0, 0.03),
+    rgba(0, 255, 0, 0.01),
+    rgba(0, 0, 255, 0.03)
+  );
+  background-size: 100% 3px, 6px 100%;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+/* Radial Vignette */
+.crt-overlay::after {
+  content: " ";
+  display: block;
+  position: absolute;
+  top: 0; left: 0; bottom: 0; right: 0;
+  background: radial-gradient(
+    circle at center,
+    transparent 60%,
+    rgba(0, 5, 10, 0.5) 90%,
+    rgba(0, 2, 5, 0.85) 100%
+  );
+  box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+/* CRT Screen Flicker */
+@keyframes crt-flicker {
+  0% { opacity: 0.99; }
+  50% { opacity: 0.97; }
+  100% { opacity: 1; }
+}
+
+.crt-active body {
+  animation: crt-flicker 0.15s infinite;
+}
+
+.crt-disabled .crt-overlay {
+  display: none !important;
+}
+
+.crt-disabled * {
+  text-shadow: none !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+
+/* Text glow utilities */
+.glow-cyan {
+  text-shadow: 0 0 8px var(--neon-cyan-glow), 0 0 16px var(--neon-cyan-glow);
+}
+.glow-green {
+  text-shadow: 0 0 8px var(--neon-green-glow), 0 0 16px var(--neon-green-glow);
+}
+.glow-amber {
+  text-shadow: 0 0 8px var(--neon-amber-glow), 0 0 16px var(--neon-amber-glow);
+}
+.glow-magenta {
+  text-shadow: 0 0 8px var(--neon-magenta-glow), 0 0 16px var(--neon-magenta-glow);
+}
+.glow-red {
+  text-shadow: 0 0 8px var(--neon-red-glow), 0 0 16px var(--neon-red-glow);
+}

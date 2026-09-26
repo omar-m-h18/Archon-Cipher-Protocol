@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cipher Protocol — Orbital Decryption Suite</title>
+  
+  <!-- Clean, high-contrast cyber styling -->
+  <link rel="stylesheet" href="css/workstation.css">
+</head>
+<body>
+  <!-- Top Command Header -->
+  <header class="workstation-header">
+    <div class="brand-wrap">
+      <div class="brand-icon">Ω</div>
+      <div>
+        <div class="brand-title">CIPHER PROTOCOL</div>
+        <span class="brand-sub">ORBITAL DECRYPTION SUITE</span>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <div style="font-size:12px;color:var(--text-muted);margin-right:8px;">
+        CLEARED: <strong id="stat-cleared-count" style="color:var(--neon-green);font-size:14px;">0 / 10</strong>
+      </div>
+      <button class="btn-cyber" id="btn-sound" title="Toggle audio sound">🔊 SOUND: ON</button>
+      <button class="btn-cyber" id="btn-export" title="Export save game to JSON">💾 EXPORT</button>
+      <button class="btn-cyber" id="btn-import" title="Import save game from JSON">📁 IMPORT</button>
+      <input type="file" id="file-import-input" accept=".json" style="display:none;">
+      <button class="btn-cyber" id="btn-guide" title="Cryptography Reference Handbook">📖 FIELD GUIDE</button>
+      <button class="btn-cyber" id="btn-diag" title="Automated verification test runner">🧪 TESTS</button>
+      <button class="btn-cyber btn-cyber-danger" id="btn-reset" title="Reset all game progress">↺ RESET</button>
+    </div>
+  </header>
+
+  <!-- 10 Sector Selection Tabs -->
+  <nav class="sectors-nav-bar" id="sectors-tabs-bar">
+    <!-- Populated dynamically by js/main.js -->
+  </nav>
+
+  <!-- Main Game Workspace -->
+  <main class="main-workspace">
+    <!-- Current Sector Hero Card -->
+    <section class="sector-hero-card">
+      <div class="hero-top-row">
+        <div class="hero-title-group">
+          <h1 class="hero-sector-title" id="hero-sector-title">SECTOR 01: COMM RELAY</h1>
+          <span class="hero-deck-tag" id="hero-deck-name">ANTENNA ARRAY & RF TELEMETRY</span>
+        </div>
+        <div class="hero-badge-wrap">
+          <span class="hero-badge" id="hero-badge">★☆☆☆☆</span>
+          <span class="hero-status-pill active" id="hero-status-pill">IN PROGRESS</span>
+        </div>
+      </div>
+      <p class="hero-lore" id="hero-lore">Carrier frequency offline. Calibrate satellite wave receiver.</p>
+    </section>
+
+    <!-- Transit Pod Action Bar (Appears when both terminals are solved) -->
+    <section class="transit-action-bar" id="transit-action-bar" style="display:none;">
+      <span class="transit-text" id="transit-text">★ SECTOR FULLY CLEARED! TRANSIT POD ENERGIZED.</span>
+      <button class="btn-cyber btn-cyber-accent" id="btn-transit-jump" style="padding:10px 18px;font-size:13px;">TELEPORT TO NEXT SECTOR ▶</button>
+    </section>
+
+    <!-- Tactical Bridge Layout: 2D Viewport Left, Terminal Cockpit Right -->
+    <div class="tactical-bridge-layout">
+      <!-- LEFT PANE: 2D Tactical Station Map Viewport -->
+      <section class="viewport-deck-card">
+        <div class="card-bar">
+          <div class="bar-title">
+            <span class="live-dot"></span>
+            TACTICAL DECK VIEWPORT // PROBE RECON FREQUENCY
+          </div>
+          <div class="bar-coords" id="probe-coords">PROBE: [20, 11] | HEADING: 090°</div>
+        </div>
+
+        <div class="canvas-viewport-wrapper">
+          <canvas id="station-map-canvas"></canvas>
+          
+          <!-- Tactical HUD Controls & Keymap Overlay -->
+          <div class="viewport-hud-bottom">
+            <div class="hud-hint">
+              <span class="key-badge">WASD / ARROWS</span> Move Probe &nbsp;|&nbsp;
+              <span class="key-badge">CLICK DECK</span> Fly to Coordinate &nbsp;|&nbsp;
+              <span class="key-badge">E / SPACE</span> Dock Node
+            </div>
+          </div>
+        </div>
+
+        <!-- Proximity Radar Strip -->
+        <div class="proximity-radar-strip" id="proximity-strip">
+          <div class="radar-indicator">
+            <span class="radar-ping"></span>
+            <span id="radar-label">PROXIMITY RADAR: SCANNING SECTOR CORRIDORS...</span>
+          </div>
+          <button class="btn-cyber btn-cyber-accent" id="btn-dock-action" style="display:none;padding:6px 12px;font-size:11px;">
+            CONNECT (E)
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT PANE: Interactive Terminal Cockpit Deck -->
+      <section class="terminals-cockpit-pane">
+        <!-- Dual Terminal Cards Grid (Terminal A & Terminal B) -->
+        <div class="terminals-deck-grid" id="terminals-deck-container">
+          <!-- Populated directly by js/main.js -->
+        </div>
+
+        <!-- Recovered Station Intel Logs Drawer -->
+        <section class="logs-archive-panel">
+          <div class="logs-archive-title">
+            RECOVERED STATION INTEL ARCHIVE (<span id="logs-count-label">0</span>)
+          </div>
+          <div class="logs-list-box" id="logs-list-box">
+            <div style="color:var(--text-muted);font-size:11px;">No station records recovered yet. Dock at terminals and solve ciphers to decrypt logs.</div>
+          </div>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <!-- Simple Field Guide Modal -->
+  <div class="simple-modal-backdrop" id="guide-modal">
+    <div class="simple-modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border-dim);padding-bottom:10px;">
+        <strong style="color:var(--neon-cyan);font-size:14px;letter-spacing:0.08em;">📖 CRYPTOGRAPHY FIELD GUIDE & MANUAL</strong>
+        <button class="btn-cyber" id="guide-close">&times; CLOSE</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;font-size:12px;line-height:1.6;color:var(--text-secondary);">
+        <p><strong>1. CAESAR CIPHER:</strong> Alphabet shift cipher. Drag the slider to invert the shift and decrypt the scrambled text.</p>
+        <p><strong>2. REVERSE ECHO:</strong> Audio packets reversed in memory. Invert the characters backward into standard English.</p>
+        <p><strong>3. DIRECTIVE HANGMAN:</strong> Guess hidden letters in station directives before energy shield depletes.</p>
+        <p><strong>4. BINARY RELAYS:</strong> Toggle switches between 0 and 1 to match the 5-bit harmonic current.</p>
+        <p><strong>5. GLYPH SUBSTITUTION:</strong> Match foreign space runes to the alphabet letters to unlock access tokens.</p>
+        <p><strong>6. ANAGRAM TILES:</strong> Click two tiles to swap their positions and spell station codenames.</p>
+        <p><strong>7. CYBER WORDLE:</strong> Guess the 6-letter password in 6 tries. Green = exact match, Yellow = in word.</p>
+        <p><strong>8. ROT13:</strong> Symmetric 13-character rotation. Inverts itself automatically.</p>
+        <p><strong>9. MORSE BEACON:</strong> Translate dots and dashes into standard English signals (e.g. ··· ─── ··· is SOS).</p>
+        <p><strong>10. SECTOR 10 MASTER REACTOR:</strong> Requires clearance of Sectors 01-09. Passkey is <code>4096-ARCHON</code>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simple Diagnostics Test Suite Modal -->
+  <div class="simple-modal-backdrop" id="diag-modal">
+    <div class="simple-modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border-dim);padding-bottom:10px;">
+        <strong style="color:var(--neon-green);font-size:14px;letter-spacing:0.08em;">🧪 SYSTEM DIAGNOSTICS & VERIFICATION</strong>
+        <button class="btn-cyber" id="diag-close">&times; CLOSE</button>
+      </div>
+      <div id="diag-results-box" style="background:#060a12;border:1px solid var(--border-dim);border-radius:4px;padding:12px;font-size:11px;max-height:300px;overflow-y:auto;">
+        <div style="color:var(--text-muted);">Click button below to execute full test suite.</div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button class="btn-cyber btn-cyber-accent" id="btn-run-diag">RUN DIAGNOSTICS NOW</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Scripts (Zero External Downloads) -->
+  <script src="js/maps.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/puzzles.js"></script>
+  <script src="js/tests.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
