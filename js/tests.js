@@ -148,6 +148,12 @@ class TestSuite {
     this.assert("GameState - Sector 1 Automatically Cleared", testState.isSectorCleared(1));
     this.assert("GameState - Sector 2 Automatically Unlocked", testState.isSectorUnlocked(2));
 
+    // Hint & Rank tracking
+    testState.recordHintUsed(1, 'A');
+    testState.elapsedSeconds = 95;
+    this.assert("GameState - Hint Recorded & Rank Computed", testState.hintsUsed.includes('1A') && testState.getOperatorRank() === 'S');
+    this.assert("GameState - Elapsed Time Formatting", testState.formatElapsedTime() === '01:35');
+
     // JSON export roundtrip (SPECIFICATION.md §3.1 snake_case & camelCase)
     const jsonStr = testState.exportSaveJSON();
     this.assert("GameState - JSON Export Valid String", typeof jsonStr === 'string' && jsonStr.length > 20);
@@ -159,6 +165,7 @@ class TestSuite {
     this.assert("GameState - Persisted Solved Node 1B Recovered", restoreState.isNodeSolved(1, 'B'));
     this.assert("GameState - Persisted Cleared Sector 1 Recovered", restoreState.isSectorCleared(1));
     this.assert("GameState - Persisted Unlocked Sector 2 Recovered", restoreState.isSectorUnlocked(2));
+    this.assert("GameState - Persisted Hints & Timer Recovered", restoreState.hintsUsed.includes('1A') && restoreState.elapsedSeconds === 95);
 
     // Clean up
     testState.wipe();

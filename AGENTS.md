@@ -1,9 +1,9 @@
 # AGENTS.MD — CIPHER PROTOCOL OPERATIONAL DIRECTIVES
 
-> **Repository:** Cipher Protocol — Orbital Decryption Suite (Tactical Bridge Edition)  
+> **Repository:** Cipher Protocol — Orbital Decryption Suite (Linux Edition)  
 > **Audience:** AI Coding Agents, Autonomous Pair Programmers & Automated Reviewers  
 > **Runtime Environment:** 100% Offline Local Browser (`file://` or local static server)  
-> **Last Verified:** 2026-09-26  
+> **Last Verified:** 2026-11-26  
 
 ---
 
@@ -38,16 +38,16 @@ Any agent modifying this codebase must adhere to the following invariants:
    - The project is 100% dependency-free vanilla web technologies.
 
 3. **STANDALONE SINGLE-FILE PORTABILITY (`dist/index.html`):**
-   - Whenever changes are made to HTML, CSS, or JS files, you MUST run [`bundle.py`](file:///C:/Users/LENOVO/Documents/antigravity/cipher-protocol-GUI/bundle.py) to update the self-contained distribution [`dist/index.html`](file:///C:/Users/LENOVO/Documents/antigravity/cipher-protocol-GUI/dist/index.html).
-   - [`dist/index.html`](file:///C:/Users/LENOVO/Documents/antigravity/cipher-protocol-GUI/dist/index.html) must remain fully playable via direct double-click or `file://` protocol.
+   - Whenever changes are made to HTML, CSS, or JS files, you MUST run `python3 bundle.py` to update the self-contained distribution `dist/index.html`.
+   - `dist/index.html` must remain fully playable via direct double-click or `file://` protocol.
 
 4. **ANTI-COLLAPSE CANVAS RESOLUTION INVARIANT:**
-   - The HTML5 canvas in [`js/engine.js`](file:///C:/Users/LENOVO/Documents/antigravity/cipher-protocol-GUI/js/engine.js) operates on a locked virtual resolution of **`800 x 420`**.
+   - The HTML5 canvas in `js/engine.js` operates on a locked virtual resolution of **`800 x 420`**.
    - Dynamic canvas resizing MUST be derived from `parent.clientWidth` and the fixed `800 / 420` aspect ratio. Never bind canvas height directly to `parent.clientHeight` to prevent CSS flex/grid dimension collapse.
 
 5. **PROCEDURAL SYNTHESIZED SOUND ONLY:**
    - Never introduce `.mp3`, `.wav`, or `.ogg` media files.
-   - All sound effects (relay clicks, proximity chirps, success chords, error buzzes, transit hums) MUST be generated procedurally via the Web Audio API in [`js/audio.js`](file:///C:/Users/LENOVO/Documents/antigravity/cipher-protocol-GUI/js/audio.js).
+   - All sound effects (relay clicks, proximity chirps, success chords, error buzzes, transit hums) MUST be generated procedurally via the Web Audio API in `js/audio.js`.
 
 ---
 
@@ -96,18 +96,20 @@ cipher-protocol-GUI/
   - Displays the `[⏏ UNDOCK / ROAM]` button to release the terminal link.
 - **Sector Changes:** Any sector tab switch or transit pod jump must reset `activeDockedNode = null`.
 
-### 4.2 Anti-Softlock & Ergonomic Invariants
+### 4.2 Anti-Softlock, Onboarding & Ergonomic Invariants
+- **Live Non-Blocking Tutorial:** Onboarding uses `#tutorial-coachbar` in Sector 01 (3 steps: dock `[A]` → decrypt `[A]` → clear `[B]` & transit), contributing directly to real `GameState` progress without modal walls.
 - **Hangman Puzzles (S02A & S09A):** Must provide dedicated reset buttons (`#s2a-reset`, `#s9a-reset`) so operators can reset attempts without wiping sector state.
 - **Wordle Puzzle (S04A):** Invalid word lengths must trigger a visual feedback warning (`#ff3344` border flash) rather than silently failing.
 - **Keyboard Handling:** Every text and password input must bind to the `Enter` key.
 - **Global Keys:**
   - `W` / `A` / `S` / `D` or Arrow keys: Steer probe.
   - `E` or `Space`: Dock when within $\le 75\text{px}$ proximity.
-  - `Escape`: Close active modals.
+  - `M`: Toggle audio mute (outside text inputs).
+  - `Escape`: Close active modals, or undock from the current terminal back to roaming mode.
 
 ### 4.3 State Persistence Contract
-- **Primary LocalStorage Key:** `cipher_protocol_save_v2`
-- **Legacy Fallback Key:** `cipher_protocol_save`
+- **Primary LocalStorage Keys:** `cipher_protocol_save` and `cipher_protocol_gui_save`
+- **Telemetry Fields:** `hintsUsed` (array of node keys e.g. `"1A"`), `elapsedSeconds` (integer), `crtEnabled` (boolean), `soundEnabled` (boolean).
 - **Portability:** Must support atomic JSON string export (`exportSaveJSON`), import (`importSaveJSON`), disk file download (`exportSaveFile`), and disk file upload (`importSaveFile`).
 
 ---
@@ -116,23 +118,21 @@ cipher-protocol-GUI/
 
 Before concluding any work, every agent must execute the following verification steps:
 
-### Step 1: Run Offline Codebase Verification
-Execute the Python test runner to verify asset references, cryptographic functions, GameState APIs, and DOM element bindings:
-```powershell
-python C:\Users\LENOVO\.gemini\antigravity-cli\brain\d2d05580-3b83-47be-b5aa-e8109c42531e\scratch\test_runner.py
+### Step 1: JavaScript Syntax Check (if `node` is available)
+```bash
+node --check js/maps.js && node --check js/audio.js && node --check js/state.js && node --check js/engine.js && node --check js/puzzles.js && node --check js/tests.js && node --check js/main.js
 ```
-*Expected Result:* `=== ALL OFFLINE INTEGRITY CHECKS PASSED WITH 100% SUCCESS ===`
 
 ### Step 2: Compile Standalone Distribution
-Re-generate [`dist/index.html`](file:///C:/Users/LENOVO/Documents/antigravity/cipher-protocol-GUI/dist/index.html) using the bundler:
-```powershell
-python bundle.py
+Re-generate `dist/index.html` using the bundler:
+```bash
+python3 bundle.py
 ```
-*Expected Result:* `[OK] Successfully bundled standalone game into ... dist\index.html` (Bundle size ~120–130 KB).
+*Expected Result:* `[OK] Successfully bundled standalone game into: .../dist/index.html`
 
 ### Step 3: Run In-App Diagnostics
-In the browser, click the **DIAGNOSTICS** button in the header bar and click **RUN DIAGNOSTICS**:
-*Expected Result:* `✔ ALL VERIFICATION ASSERTIONS PASSED (100% OPERATIONAL) (16/16)`.
+In the browser, click the **TESTS** button in the header bar and click **RUN DIAGNOSTICS NOW**:
+*Expected Result:* `✔ ALL VERIFICATION ASSERTIONS PASSED (100% OPERATIONAL)`.
 
 ---
 

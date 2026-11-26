@@ -82,22 +82,19 @@ class TacticalEngine {
       this.hoverPos = null;
     });
 
-    this.canvas.addEventListener('click', (e) => {
-      const { x, y } = this.clientToVirtual(e.clientX, e.clientY);
-
+    const handlePointerAction = (clientX, clientY) => {
+      const { x, y } = this.clientToVirtual(clientX, clientY);
       if (!this.currentMapData) return;
 
-      // Check if clicking directly on a room / terminal
+      // Check if clicking/tapping directly on a room / terminal
       for (const room of this.currentMapData.rooms) {
         if (x >= room.x && x <= room.x + room.w && y >= room.y && y <= room.y + room.h) {
-          // Set flight target to room center
           const cx = room.x + room.w / 2;
           const cy = room.y + room.h / 2;
           this.setFlightTarget(cx, cy);
 
           if (window.cyberAudio) window.cyberAudio.playConnect();
 
-          // If clicking near or in the room, interact!
           setTimeout(() => {
             if (window.onNodeInteract) window.onNodeInteract(room.node);
           }, 350);
@@ -105,10 +102,21 @@ class TacticalEngine {
         }
       }
 
-      // Free click flight
+      // Free click/tap flight
       this.setFlightTarget(x, y);
       if (window.cyberAudio) window.cyberAudio.playStep();
+    };
+
+    this.canvas.addEventListener('click', (e) => {
+      handlePointerAction(e.clientX, e.clientY);
     });
+
+    this.canvas.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches.length > 0) {
+        e.preventDefault();
+        handlePointerAction(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: false });
   }
 
   setFlightTarget(x, y) {
@@ -457,6 +465,42 @@ class TacticalEngine {
       ctx.fill();
     }
     ctx.globalAlpha = 1.0;
+
+    // 5b. Subtle Waypoint Indicator toward nearest unsolved node (or [T] when cleared)
+    if (map && map.rooms && window.gameState) {
+      const cleared = window.gameState.isSectorCleared(secNum);
+      let targetRoom = null;
+      let bestDist = Infinity;
+      for (const room of map.rooms) {
+        const wantThis = cleared
+          ? (room.node === 'T' && secNum < 10)
+          : (room.node !== 'T' && !window.gameState.isNodeSolved(secNum, room.node));
+        if (!wantThis) continue;
+        const d = Math.hypot((room.x + room.w / 2) - this.droneX, (room.y + room.h / 2) - this.droneY);
+        if (d < bestDist) {
+          bestDist = d;
+          targetRoom = room;
+        }
+      }
+      if (targetRoom && bestDist > 75) {
+        const angle = Math.atan2(
+          (targetRoom.y + targetRoom.h / 2) - this.droneY,
+          (targetRoom.x + targetRoom.w / 2) - this.droneX
+        );
+        const pulseAlpha = 0.45 + Math.sin(this.animTime * 4) * 0.25;
+        ctx.save();
+        ctx.translate(this.droneX, this.droneY);
+        ctx.rotate(angle);
+        ctx.fillStyle = cleared ? `rgba(255, 0, 127, ${pulseAlpha})` : `rgba(0, 240, 255, ${pulseAlpha})`;
+        ctx.beginPath();
+        ctx.moveTo(28, 0);
+        ctx.lineTo(20, -5);
+        ctx.lineTo(20, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
 
     // 6. Drone Recon Probe Avatar (@)
     ctx.save();

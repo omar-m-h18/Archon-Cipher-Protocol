@@ -7,8 +7,10 @@
   
   <!-- Clean, high-contrast cyber styling -->
   <link rel="stylesheet" href="css/workstation.css">
+  <link rel="stylesheet" href="css/crt.css">
 </head>
 <body>
+  <div class="crt-overlay" id="crt-overlay" aria-hidden="true"></div>
   <!-- Top Command Header -->
   <header class="workstation-header">
     <div class="brand-wrap">
@@ -22,8 +24,13 @@
     <div class="header-controls">
       <div style="font-size:12px;color:var(--text-muted);margin-right:8px;">
         CLEARED: <strong id="stat-cleared-count" style="color:var(--neon-green);font-size:14px;">0 / 10</strong>
+        &nbsp;|&nbsp;
+        TIME: <strong id="stat-timer" style="color:var(--neon-cyan);font-size:13px;">00:00</strong>
+        &nbsp;|&nbsp;
+        RANK: <strong id="stat-rank" style="color:var(--neon-amber);font-size:13px;">S</strong>
       </div>
-      <button class="btn-cyber" id="btn-sound" title="Toggle audio sound">🔊 SOUND: ON</button>
+      <button class="btn-cyber" id="btn-sound" title="Toggle audio sound (M)">🔊 SOUND: ON</button>
+      <button class="btn-cyber" id="btn-crt" title="Toggle CRT scanline overlay">📺 CRT: ON</button>
       <button class="btn-cyber" id="btn-export" title="Export save game to JSON">💾 EXPORT</button>
       <button class="btn-cyber" id="btn-import" title="Import save game from JSON">📁 IMPORT</button>
       <input type="file" id="file-import-input" accept=".json" style="display:none;">
@@ -60,6 +67,15 @@
     <section class="transit-action-bar" id="transit-action-bar" style="display:none;">
       <span class="transit-text" id="transit-text">★ SECTOR FULLY CLEARED! TRANSIT POD ENERGIZED.</span>
       <button class="btn-cyber btn-cyber-accent" id="btn-transit-jump" style="padding:10px 18px;font-size:13px;">TELEPORT TO NEXT SECTOR ▶</button>
+    </section>
+
+    <!-- Live Non-Blocking Tutorial Coachbar -->
+    <section class="tutorial-coachbar" id="tutorial-coachbar" style="display:none;">
+      <div class="coachbar-left">
+        <span class="coachbar-step-pill" id="coachbar-step-pill">TUTORIAL 1/3</span>
+        <span class="coachbar-text" id="coachbar-text">Fly to Terminal [A] (WASD or Click) and dock with [E] or CONNECT.</span>
+      </div>
+      <button class="btn-cyber" id="btn-coachbar-skip" style="padding:4px 10px;font-size:11px;">SKIP</button>
     </section>
 
     <!-- Tactical Bridge Layout: 2D Viewport Left, Terminal Cockpit Right -->
@@ -136,7 +152,7 @@
         <p><strong>7. CYBER WORDLE:</strong> Guess the 6-letter password in 6 tries. Green = exact match, Yellow = in word.</p>
         <p><strong>8. ROT13:</strong> Symmetric 13-character rotation. Inverts itself automatically.</p>
         <p><strong>9. MORSE BEACON:</strong> Translate dots and dashes into standard English signals (e.g. ··· ─── ··· is SOS).</p>
-        <p><strong>10. SECTOR 10 MASTER REACTOR:</strong> Requires clearance of Sectors 01-09. Passkey is <code>4096-ARCHON</code>.</p>
+        <p><strong>10. SECTOR 10 MASTER REACTOR:</strong> Requires clearance of Sectors 01-09. Passkey format is <code>[2^12]-[AI_NAME]</code> synthesized from recovered logs.</p>
       </div>
     </div>
   </div>
@@ -153,37 +169,6 @@
       </div>
       <div style="display:flex;justify-content:flex-end;">
         <button class="btn-cyber btn-cyber-accent" id="btn-run-diag">RUN DIAGNOSTICS NOW</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Interactive Mission Onboarding Tutorial Modal -->
-  <div class="simple-modal-backdrop" id="tutorial-modal">
-    <div class="simple-modal-card tutorial-modal-card">
-      <!-- Tutorial Top Bar -->
-      <div class="tutorial-top-bar">
-        <div class="tutorial-step-tag" id="tutorial-step-tag">STEP 1 OF 4 // MISSION DIRECTIVE</div>
-        <button class="btn-cyber" id="tutorial-close" title="Close / Skip tutorial">&times; SKIP</button>
-      </div>
-
-      <!-- Tutorial Dynamic Content Area -->
-      <div class="tutorial-body-area" id="tutorial-body-area">
-        <!-- Rendered dynamically by js/main.js -->
-      </div>
-
-      <!-- Tutorial Progress & Actions Footer -->
-      <div class="tutorial-footer-bar">
-        <div class="tutorial-dots-wrap" id="tutorial-dots">
-          <span class="tutorial-dot active" data-step="1"></span>
-          <span class="tutorial-dot" data-step="2"></span>
-          <span class="tutorial-dot" data-step="3"></span>
-          <span class="tutorial-dot" data-step="4"></span>
-        </div>
-        <div class="tutorial-btn-group">
-          <button class="btn-cyber" id="btn-tutorial-skip">SKIP ALL</button>
-          <button class="btn-cyber" id="btn-tutorial-prev" disabled>◀ PREV</button>
-          <button class="btn-cyber btn-cyber-accent" id="btn-tutorial-next">NEXT ▶</button>
-        </div>
       </div>
     </div>
   </div>

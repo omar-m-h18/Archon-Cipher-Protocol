@@ -937,151 +937,44 @@ body {
 }
 
 /* ==========================================================================
-   Interactive Mission Onboarding Tutorial Modal
+   Live Non-Blocking Tutorial Coachbar
    ========================================================================== */
-.tutorial-modal-card {
-  max-width: 640px;
-  border-color: var(--neon-cyan);
-  box-shadow: 0 0 35px var(--neon-cyan-glow);
-  padding: 24px;
-}
-
-.tutorial-top-bar {
+.tutorial-coachbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid var(--border-dim);
-  padding-bottom: 12px;
-}
-
-.tutorial-step-tag {
-  font-size: 11px;
-  font-weight: 800;
-  color: var(--neon-cyan);
-  letter-spacing: 0.1em;
-}
-
-.tutorial-body-area {
-  min-height: 220px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 10px 0;
-}
-
-.tutorial-step-block {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  animation: fadeIn 0.25s ease;
-}
-
-.tutorial-header-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.tutorial-icon-large {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: rgba(0, 240, 255, 0.12);
-  border: 1px solid var(--neon-cyan);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-  color: var(--neon-cyan);
-  flex-shrink: 0;
-  box-shadow: 0 0 15px var(--neon-cyan-glow);
-}
-
-.tutorial-title {
-  font-size: 16px;
-  font-weight: 800;
-  color: #fff;
-  letter-spacing: 0.05em;
-}
-
-.tutorial-subtitle {
-  font-size: 11px;
-  color: var(--text-muted);
-  letter-spacing: 0.05em;
-  margin-top: 2px;
-}
-
-.tutorial-desc {
-  font-size: 13px;
-  color: var(--text-secondary);
-  line-height: 1.6;
-}
-
-.tutorial-callout {
-  background: var(--bg-panel);
-  border-left: 3px solid var(--neon-cyan);
-  border-radius: 0 4px 4px 0;
-  padding: 12px 16px;
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--text-primary);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.tutorial-callout.accent-green {
-  border-left-color: var(--neon-green);
-}
-
-.tutorial-callout.accent-amber {
-  border-left-color: var(--neon-amber);
-}
-
-.tutorial-keys-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 4px;
-}
-
-.tutorial-footer-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-top: 1px solid var(--border-dim);
-  padding-top: 14px;
-  margin-top: 4px;
-  flex-wrap: wrap;
   gap: 12px;
+  padding: 10px 16px;
+  background: rgba(0, 240, 255, 0.08);
+  border: 1px solid var(--neon-cyan);
+  border-left: 4px solid var(--neon-cyan);
+  border-radius: 6px;
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.14);
+  animation: fadeIn 0.2s ease;
 }
 
-.tutorial-dots-wrap {
+.coachbar-left {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
-.tutorial-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--border-dim);
-  transition: all 0.2s ease;
-  cursor: pointer;
-}
-
-.tutorial-dot.active {
+.coachbar-step-pill {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #061018;
   background: var(--neon-cyan);
-  box-shadow: 0 0 10px var(--neon-cyan-glow);
-  transform: scale(1.25);
+  padding: 3px 9px;
+  border-radius: 4px;
+  flex-shrink: 0;
 }
 
-.tutorial-btn-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.coachbar-text {
+  font-size: 13px;
+  color: var(--text-primary);
+  line-height: 1.4;
 }
 
 
@@ -1089,8 +982,100 @@ body {
 
 
 </style>
+  <style>
+/* Inlined: css/crt.css */
+/* CRT Shader & Phosphor Overlays */
+
+.crt-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9999;
+  transition: opacity 0.3s ease;
+}
+
+/* Scanlines */
+.crt-overlay::before {
+  content: " ";
+  display: block;
+  position: absolute;
+  top: 0; left: 0; bottom: 0; right: 0;
+  background: linear-gradient(
+    rgba(18, 16, 16, 0) 50%, 
+    rgba(0, 0, 0, 0.28) 50%
+  ), 
+  linear-gradient(
+    90deg,
+    rgba(255, 0, 0, 0.03),
+    rgba(0, 255, 0, 0.01),
+    rgba(0, 0, 255, 0.03)
+  );
+  background-size: 100% 3px, 6px 100%;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+/* Radial Vignette */
+.crt-overlay::after {
+  content: " ";
+  display: block;
+  position: absolute;
+  top: 0; left: 0; bottom: 0; right: 0;
+  background: radial-gradient(
+    circle at center,
+    transparent 60%,
+    rgba(0, 5, 10, 0.5) 90%,
+    rgba(0, 2, 5, 0.85) 100%
+  );
+  box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+/* CRT Screen Flicker */
+@keyframes crt-flicker {
+  0% { opacity: 0.99; }
+  50% { opacity: 0.97; }
+  100% { opacity: 1; }
+}
+
+.crt-active body {
+  animation: crt-flicker 0.15s infinite;
+}
+
+.crt-disabled .crt-overlay {
+  display: none !important;
+}
+
+.crt-disabled * {
+  text-shadow: none !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+
+/* Text glow utilities */
+.glow-cyan {
+  text-shadow: 0 0 8px var(--neon-cyan-glow), 0 0 16px var(--neon-cyan-glow);
+}
+.glow-green {
+  text-shadow: 0 0 8px var(--neon-green-glow), 0 0 16px var(--neon-green-glow);
+}
+.glow-amber {
+  text-shadow: 0 0 8px var(--neon-amber-glow), 0 0 16px var(--neon-amber-glow);
+}
+.glow-magenta {
+  text-shadow: 0 0 8px var(--neon-magenta-glow), 0 0 16px var(--neon-magenta-glow);
+}
+.glow-red {
+  text-shadow: 0 0 8px var(--neon-red-glow), 0 0 16px var(--neon-red-glow);
+}
+
+</style>
 </head>
 <body>
+  <div class="crt-overlay" id="crt-overlay" aria-hidden="true"></div>
   <!-- Top Command Header -->
   <header class="workstation-header">
     <div class="brand-wrap">
@@ -1104,8 +1089,13 @@ body {
     <div class="header-controls">
       <div style="font-size:12px;color:var(--text-muted);margin-right:8px;">
         CLEARED: <strong id="stat-cleared-count" style="color:var(--neon-green);font-size:14px;">0 / 10</strong>
+        &nbsp;|&nbsp;
+        TIME: <strong id="stat-timer" style="color:var(--neon-cyan);font-size:13px;">00:00</strong>
+        &nbsp;|&nbsp;
+        RANK: <strong id="stat-rank" style="color:var(--neon-amber);font-size:13px;">S</strong>
       </div>
-      <button class="btn-cyber" id="btn-sound" title="Toggle audio sound">🔊 SOUND: ON</button>
+      <button class="btn-cyber" id="btn-sound" title="Toggle audio sound (M)">🔊 SOUND: ON</button>
+      <button class="btn-cyber" id="btn-crt" title="Toggle CRT scanline overlay">📺 CRT: ON</button>
       <button class="btn-cyber" id="btn-export" title="Export save game to JSON">💾 EXPORT</button>
       <button class="btn-cyber" id="btn-import" title="Import save game from JSON">📁 IMPORT</button>
       <input type="file" id="file-import-input" accept=".json" style="display:none;">
@@ -1142,6 +1132,15 @@ body {
     <section class="transit-action-bar" id="transit-action-bar" style="display:none;">
       <span class="transit-text" id="transit-text">★ SECTOR FULLY CLEARED! TRANSIT POD ENERGIZED.</span>
       <button class="btn-cyber btn-cyber-accent" id="btn-transit-jump" style="padding:10px 18px;font-size:13px;">TELEPORT TO NEXT SECTOR ▶</button>
+    </section>
+
+    <!-- Live Non-Blocking Tutorial Coachbar -->
+    <section class="tutorial-coachbar" id="tutorial-coachbar" style="display:none;">
+      <div class="coachbar-left">
+        <span class="coachbar-step-pill" id="coachbar-step-pill">TUTORIAL 1/3</span>
+        <span class="coachbar-text" id="coachbar-text">Fly to Terminal [A] (WASD or Click) and dock with [E] or CONNECT.</span>
+      </div>
+      <button class="btn-cyber" id="btn-coachbar-skip" style="padding:4px 10px;font-size:11px;">SKIP</button>
     </section>
 
     <!-- Tactical Bridge Layout: 2D Viewport Left, Terminal Cockpit Right -->
@@ -1218,7 +1217,7 @@ body {
         <p><strong>7. CYBER WORDLE:</strong> Guess the 6-letter password in 6 tries. Green = exact match, Yellow = in word.</p>
         <p><strong>8. ROT13:</strong> Symmetric 13-character rotation. Inverts itself automatically.</p>
         <p><strong>9. MORSE BEACON:</strong> Translate dots and dashes into standard English signals (e.g. ··· ─── ··· is SOS).</p>
-        <p><strong>10. SECTOR 10 MASTER REACTOR:</strong> Requires clearance of Sectors 01-09. Passkey is <code>4096-ARCHON</code>.</p>
+        <p><strong>10. SECTOR 10 MASTER REACTOR:</strong> Requires clearance of Sectors 01-09. Passkey format is <code>[2^12]-[AI_NAME]</code> synthesized from recovered logs.</p>
       </div>
     </div>
   </div>
@@ -1235,37 +1234,6 @@ body {
       </div>
       <div style="display:flex;justify-content:flex-end;">
         <button class="btn-cyber btn-cyber-accent" id="btn-run-diag">RUN DIAGNOSTICS NOW</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Interactive Mission Onboarding Tutorial Modal -->
-  <div class="simple-modal-backdrop" id="tutorial-modal">
-    <div class="simple-modal-card tutorial-modal-card">
-      <!-- Tutorial Top Bar -->
-      <div class="tutorial-top-bar">
-        <div class="tutorial-step-tag" id="tutorial-step-tag">STEP 1 OF 4 // MISSION DIRECTIVE</div>
-        <button class="btn-cyber" id="tutorial-close" title="Close / Skip tutorial">&times; SKIP</button>
-      </div>
-
-      <!-- Tutorial Dynamic Content Area -->
-      <div class="tutorial-body-area" id="tutorial-body-area">
-        <!-- Rendered dynamically by js/main.js -->
-      </div>
-
-      <!-- Tutorial Progress & Actions Footer -->
-      <div class="tutorial-footer-bar">
-        <div class="tutorial-dots-wrap" id="tutorial-dots">
-          <span class="tutorial-dot active" data-step="1"></span>
-          <span class="tutorial-dot" data-step="2"></span>
-          <span class="tutorial-dot" data-step="3"></span>
-          <span class="tutorial-dot" data-step="4"></span>
-        </div>
-        <div class="tutorial-btn-group">
-          <button class="btn-cyber" id="btn-tutorial-skip">SKIP ALL</button>
-          <button class="btn-cyber" id="btn-tutorial-prev" disabled>◀ PREV</button>
-          <button class="btn-cyber btn-cyber-accent" id="btn-tutorial-next">NEXT ▶</button>
-        </div>
       </div>
     </div>
   </div>
@@ -1708,6 +1676,8 @@ class GameState {
     this.gameWon = false;
     this.soundEnabled = true;
     this.crtEnabled = true;
+    this.hintsUsed = [];
+    this.elapsedSeconds = 0;
 
     // Initialize node map for 10 sectors
     for (let i = 1; i <= 10; i++) {
@@ -1733,6 +1703,27 @@ class GameState {
     const s = parseInt(sectorNum, 10);
     const list = this.sectorSolvedNodes[s] || [];
     return list.includes(nodeId);
+  }
+
+  recordHintUsed(sectorNum, nodeId) {
+    const key = `${parseInt(sectorNum, 10)}${nodeId}`;
+    if (!this.hintsUsed.includes(key)) {
+      this.hintsUsed.push(key);
+      this.saveToStorage();
+    }
+  }
+
+  getOperatorRank() {
+    const count = this.hintsUsed.length;
+    if (count <= 2) return 'S';
+    if (count <= 6) return 'A';
+    return 'B';
+  }
+
+  formatElapsedTime() {
+    const mins = Math.floor(this.elapsedSeconds / 60);
+    const secs = this.elapsedSeconds % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   }
 
   // --- Mutation Methods ---
@@ -1807,6 +1798,8 @@ class GameState {
     this.statusMessage = "All mission records wiped. Sector 01 online.";
     this.playerX = 22;
     this.playerY = 5;
+    this.hintsUsed = [];
+    this.elapsedSeconds = 0;
 
     for (const key of STORAGE_KEYS) {
       try { localStorage.removeItem(key); } catch (e) {}
@@ -1828,6 +1821,8 @@ class GameState {
       game_won: this.gameWon,
       sound_enabled: this.soundEnabled,
       crt_enabled: this.crtEnabled,
+      hints_used: this.hintsUsed,
+      elapsed_seconds: this.elapsedSeconds,
       // CamelCase parity support
       unlockedSectors: this.unlockedSectors,
       clearedSectors: this.clearedSectors,
@@ -1837,6 +1832,8 @@ class GameState {
       gameWon: this.gameWon,
       soundEnabled: this.soundEnabled,
       crtEnabled: this.crtEnabled,
+      hintsUsed: this.hintsUsed,
+      elapsedSeconds: this.elapsedSeconds,
       savedAt: new Date().toISOString()
     };
   }
@@ -1893,6 +1890,20 @@ class GameState {
 
     const crt = data.crt_enabled !== undefined ? data.crt_enabled : data.crtEnabled;
     if (typeof crt === 'boolean') this.crtEnabled = crt;
+
+    const hints = data.hints_used || data.hintsUsed;
+    if (Array.isArray(hints)) {
+      this.hintsUsed = hints.filter(h => typeof h === 'string');
+    } else {
+      this.hintsUsed = [];
+    }
+
+    const elapsed = data.elapsed_seconds !== undefined ? data.elapsed_seconds : data.elapsedSeconds;
+    if (typeof elapsed === 'number' && elapsed >= 0) {
+      this.elapsedSeconds = Math.floor(elapsed);
+    } else {
+      this.elapsedSeconds = 0;
+    }
 
     return true;
   }
@@ -2049,22 +2060,19 @@ class TacticalEngine {
       this.hoverPos = null;
     });
 
-    this.canvas.addEventListener('click', (e) => {
-      const { x, y } = this.clientToVirtual(e.clientX, e.clientY);
-
+    const handlePointerAction = (clientX, clientY) => {
+      const { x, y } = this.clientToVirtual(clientX, clientY);
       if (!this.currentMapData) return;
 
-      // Check if clicking directly on a room / terminal
+      // Check if clicking/tapping directly on a room / terminal
       for (const room of this.currentMapData.rooms) {
         if (x >= room.x && x <= room.x + room.w && y >= room.y && y <= room.y + room.h) {
-          // Set flight target to room center
           const cx = room.x + room.w / 2;
           const cy = room.y + room.h / 2;
           this.setFlightTarget(cx, cy);
 
           if (window.cyberAudio) window.cyberAudio.playConnect();
 
-          // If clicking near or in the room, interact!
           setTimeout(() => {
             if (window.onNodeInteract) window.onNodeInteract(room.node);
           }, 350);
@@ -2072,10 +2080,21 @@ class TacticalEngine {
         }
       }
 
-      // Free click flight
+      // Free click/tap flight
       this.setFlightTarget(x, y);
       if (window.cyberAudio) window.cyberAudio.playStep();
+    };
+
+    this.canvas.addEventListener('click', (e) => {
+      handlePointerAction(e.clientX, e.clientY);
     });
+
+    this.canvas.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches.length > 0) {
+        e.preventDefault();
+        handlePointerAction(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: false });
   }
 
   setFlightTarget(x, y) {
@@ -2425,6 +2444,42 @@ class TacticalEngine {
     }
     ctx.globalAlpha = 1.0;
 
+    // 5b. Subtle Waypoint Indicator toward nearest unsolved node (or [T] when cleared)
+    if (map && map.rooms && window.gameState) {
+      const cleared = window.gameState.isSectorCleared(secNum);
+      let targetRoom = null;
+      let bestDist = Infinity;
+      for (const room of map.rooms) {
+        const wantThis = cleared
+          ? (room.node === 'T' && secNum < 10)
+          : (room.node !== 'T' && !window.gameState.isNodeSolved(secNum, room.node));
+        if (!wantThis) continue;
+        const d = Math.hypot((room.x + room.w / 2) - this.droneX, (room.y + room.h / 2) - this.droneY);
+        if (d < bestDist) {
+          bestDist = d;
+          targetRoom = room;
+        }
+      }
+      if (targetRoom && bestDist > 75) {
+        const angle = Math.atan2(
+          (targetRoom.y + targetRoom.h / 2) - this.droneY,
+          (targetRoom.x + targetRoom.w / 2) - this.droneX
+        );
+        const pulseAlpha = 0.45 + Math.sin(this.animTime * 4) * 0.25;
+        ctx.save();
+        ctx.translate(this.droneX, this.droneY);
+        ctx.rotate(angle);
+        ctx.fillStyle = cleared ? `rgba(255, 0, 127, ${pulseAlpha})` : `rgba(0, 240, 255, ${pulseAlpha})`;
+        ctx.beginPath();
+        ctx.moveTo(28, 0);
+        ctx.lineTo(20, -5);
+        ctx.lineTo(20, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
     // 6. Drone Recon Probe Avatar (@)
     ctx.save();
     ctx.translate(this.droneX, this.droneY);
@@ -2505,12 +2560,26 @@ class PuzzleManager {
     // If already solved, display recovered log
     if (isSolved) {
       if (sectorNum === 10) {
+        const rank = this.state.getOperatorRank ? this.state.getOperatorRank() : 'S';
+        const timeStr = this.state.formatElapsedTime ? this.state.formatElapsedTime() : '00:00';
+        const hintsCount = Array.isArray(this.state.hintsUsed) ? this.state.hintsUsed.length : 0;
         container.innerHTML = `
           <div class="solved-intel-banner" style="border-color:var(--neon-green);background:rgba(0,255,102,0.12);padding:24px;text-align:center;">
             <div style="font-size:22px;font-weight:900;color:var(--neon-green);letter-spacing:0.1em;margin-bottom:10px;">★ MISSION ACCOMPLISHED: STATION ARCHON SECURED ★</div>
             <p style="color:#fff;font-size:14px;line-height:1.6;margin-bottom:14px;">
               Master Override Passkey <code>4096-ARCHON</code> confirmed. The rogue AI core has been neutralized. All 10 orbital sectors are back under manual command.
             </p>
+            <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;">
+              <div style="padding:8px 14px;background:rgba(0,240,255,0.12);border:1px solid var(--neon-cyan);border-radius:4px;font-size:12px;">
+                <span style="color:var(--text-muted);">OPERATOR RANK:</span> <strong style="color:var(--neon-amber);font-size:15px;">${rank}</strong>
+              </div>
+              <div style="padding:8px 14px;background:rgba(0,240,255,0.12);border:1px solid var(--neon-cyan);border-radius:4px;font-size:12px;">
+                <span style="color:var(--text-muted);">MISSION TIME:</span> <strong style="color:var(--neon-cyan);">${timeStr}</strong>
+              </div>
+              <div style="padding:8px 14px;background:rgba(0,240,255,0.12);border:1px solid var(--neon-cyan);border-radius:4px;font-size:12px;">
+                <span style="color:var(--text-muted);">HINTS USED:</span> <strong style="color:var(--neon-green);">${hintsCount}</strong>
+              </div>
+            </div>
             <div style="display:inline-block;padding:6px 14px;background:rgba(0,240,255,0.15);border:1px solid var(--neon-cyan);border-radius:4px;color:var(--neon-cyan);font-weight:bold;font-size:13px;">
               CIPHER PROTOCOL OVERRIDE COMPLETED 10 / 10
             </div>
@@ -2601,6 +2670,10 @@ class PuzzleManager {
     const drawer = wrap.querySelector('#term-hint-drawer');
     btn.onclick = () => {
       const isVisible = drawer.style.display !== 'none';
+      if (!isVisible && this.state && this.state.recordHintUsed) {
+        this.state.recordHintUsed(sectorNum, nodeType);
+        if (window.updateTelemetryHUD) window.updateTelemetryHUD();
+      }
       drawer.style.display = isVisible ? 'none' : 'block';
       btn.classList.toggle('active', !isVisible);
       btn.innerHTML = isVisible
@@ -3554,6 +3627,12 @@ class TestSuite {
     this.assert("GameState - Sector 1 Automatically Cleared", testState.isSectorCleared(1));
     this.assert("GameState - Sector 2 Automatically Unlocked", testState.isSectorUnlocked(2));
 
+    // Hint & Rank tracking
+    testState.recordHintUsed(1, 'A');
+    testState.elapsedSeconds = 95;
+    this.assert("GameState - Hint Recorded & Rank Computed", testState.hintsUsed.includes('1A') && testState.getOperatorRank() === 'S');
+    this.assert("GameState - Elapsed Time Formatting", testState.formatElapsedTime() === '01:35');
+
     // JSON export roundtrip (SPECIFICATION.md §3.1 snake_case & camelCase)
     const jsonStr = testState.exportSaveJSON();
     this.assert("GameState - JSON Export Valid String", typeof jsonStr === 'string' && jsonStr.length > 20);
@@ -3565,6 +3644,7 @@ class TestSuite {
     this.assert("GameState - Persisted Solved Node 1B Recovered", restoreState.isNodeSolved(1, 'B'));
     this.assert("GameState - Persisted Cleared Sector 1 Recovered", restoreState.isSectorCleared(1));
     this.assert("GameState - Persisted Unlocked Sector 2 Recovered", restoreState.isSectorUnlocked(2));
+    this.assert("GameState - Persisted Hints & Timer Recovered", restoreState.hintsUsed.includes('1A') && restoreState.elapsedSeconds === 95);
 
     // Clean up
     testState.wipe();
@@ -3641,7 +3721,10 @@ function bootstrapGame() {
 
   // DOM Elements
   const headerClearedCount = document.getElementById('stat-cleared-count');
+  const statTimer = document.getElementById('stat-timer');
+  const statRank = document.getElementById('stat-rank');
   const btnSound = document.getElementById('btn-sound');
+  const btnCrt = document.getElementById('btn-crt');
   const btnExport = document.getElementById('btn-export');
   const btnImport = document.getElementById('btn-import');
   const fileImportInput = document.getElementById('file-import-input');
@@ -3666,11 +3749,14 @@ function bootstrapGame() {
   const logsList = document.getElementById('logs-list-box');
   const logsCount = document.getElementById('logs-count-label');
 
-  // Modals
+  // Modals & Live Tutorial Coachbar
   const guideModal = document.getElementById('guide-modal');
   const diagModal = document.getElementById('diag-modal');
-  const tutorialModal = document.getElementById('tutorial-modal');
   const btnTutorial = document.getElementById('btn-tutorial');
+  const coachbar = document.getElementById('tutorial-coachbar');
+  const coachbarPill = document.getElementById('coachbar-step-pill');
+  const coachbarText = document.getElementById('coachbar-text');
+  const btnCoachbarSkip = document.getElementById('btn-coachbar-skip');
 
   // 0. Tactical Engine Initialization & Spatial Drone Exploration
   const canvas = document.getElementById('station-map-canvas');
@@ -3692,6 +3778,7 @@ function bootstrapGame() {
     audio.init();
     audio.playConnect();
     activeDockedNode = nodeType;
+    if (window.advanceTutorialOnDock) window.advanceTutorialOnDock(nodeType);
     renderCurrentSector();
 
     const card = document.querySelector(`.terminal-card[data-node="${nodeType}"]`) ||
@@ -3768,6 +3855,8 @@ function bootstrapGame() {
       engine.spawnCelebration(engine.droneX, engine.droneY);
     }
     activeDockedNode = nodeType;
+    if (window.advanceTutorialOnSolve) window.advanceTutorialOnSolve(secNum, nodeType);
+    updateTelemetryHUD();
     updateSectorTabs();
     renderCurrentSector();
   };
@@ -3775,7 +3864,22 @@ function bootstrapGame() {
   const puzzleManager = new PuzzleManager(audio, state, onSolve);
   window.puzzleManager = puzzleManager;
 
-  // 1. Audio Button
+  // 1. Audio, CRT & Telemetry HUD Controls
+  const updateTelemetryHUD = () => {
+    if (statTimer && state.formatElapsedTime) statTimer.textContent = state.formatElapsedTime();
+    if (statRank && state.getOperatorRank) statRank.textContent = state.getOperatorRank();
+  };
+  window.updateTelemetryHUD = updateTelemetryHUD;
+  updateTelemetryHUD();
+
+  setInterval(() => {
+    if (!state.gameWon && !document.hidden) {
+      state.elapsedSeconds = (state.elapsedSeconds || 0) + 1;
+      updateTelemetryHUD();
+      if (state.elapsedSeconds % 10 === 0) state.saveToStorage();
+    }
+  }, 1000);
+
   const updateSoundUI = () => {
     btnSound.textContent = state.soundEnabled ? "🔊 SOUND: ON" : "🔇 SOUND: OFF";
     btnSound.classList.toggle('active', state.soundEnabled);
@@ -3790,6 +3894,24 @@ function bootstrapGame() {
     if (state.soundEnabled) audio.playRelayClick();
   };
   updateSoundUI();
+
+  const updateCrtUI = () => {
+    document.body.classList.toggle('crt-disabled', !state.crtEnabled);
+    if (btnCrt) {
+      btnCrt.textContent = state.crtEnabled ? "📺 CRT: ON" : "📺 CRT: OFF";
+      btnCrt.classList.toggle('active', state.crtEnabled);
+    }
+  };
+  if (btnCrt) {
+    btnCrt.onclick = () => {
+      audio.init();
+      audio.playRelayClick();
+      state.crtEnabled = !state.crtEnabled;
+      state.saveToStorage();
+      updateCrtUI();
+    };
+  }
+  updateCrtUI();
 
   // 2. Sector Navigation Tabs
   const updateSectorTabs = () => {
@@ -4048,174 +4170,79 @@ function bootstrapGame() {
     if (e.target === diagModal) diagModal.classList.remove('active');
   };
 
-  // --- INTERACTIVE ONBOARDING TUTORIAL CONTROLLER ---
-  const tutorialClose = document.getElementById('tutorial-close');
-  const btnTutorialSkip = document.getElementById('btn-tutorial-skip');
-  const btnTutorialPrev = document.getElementById('btn-tutorial-prev');
-  const btnTutorialNext = document.getElementById('btn-tutorial-next');
-  const tutorialBody = document.getElementById('tutorial-body-area');
-  const tutorialStepTag = document.getElementById('tutorial-step-tag');
-  const tutorialDots = document.getElementById('tutorial-dots');
+  // --- LIVE NON-BLOCKING TUTORIAL COACHBAR (CONTRIBUTES TO REAL PROGRESS) ---
+  let tutorialActive = false;
+  let tutorialStep = 1;
 
-  let currentTutorialStep = 1;
-
-  const TUTORIAL_STEPS = [
-    {
-      step: 1,
-      title: "PROTOCOL ARCHON // MISSION DIRECTIVE",
-      subtitle: "STATION OVERRIDE RECOVERY",
-      icon: "🛰️",
-      desc: "Rogue AI entity <strong>ARCHON</strong> has severed command links and locked down all 10 orbital sectors. As lead operator, you must pilot the cybernetic reconnaissance probe, dock at isolated deck terminals, decipher station ciphers, and reclaim control.",
-      callout: "Clear both terminals in each sector to energize the transit pod and advance across the station.",
-      accent: "cyan"
-    },
-    {
-      step: 2,
-      title: "PROBE FLIGHT // TACTICAL VIEWPORT",
-      subtitle: "LEFT PANE SPATIAL RECON",
-      icon: "🧭",
-      desc: "Fly the cybernetic probe (<strong>@</strong>) across station corridors and bulkheads using keyboard or direct point-and-click vector guidance:",
-      keys: [
-        { label: "WASD / ARROWS", desc: "Fly probe" },
-        { label: "LEFT-CLICK DECK", desc: "Autopilot to coordinate" },
-        { label: "TOUCH DRAG", desc: "Mobile flight" }
-      ],
-      callout: "Bulkhead walls (#) block movement. Navigate open corridors to locate terminal bays.",
-      accent: "cyan"
-    },
-    {
-      step: 3,
-      title: "PROXIMITY RADAR & NODE DOCKING",
-      subtitle: "RANGEFINDER & TELEMETRY",
-      icon: "📡",
-      desc: "The <strong>Proximity Radar</strong> strip at the bottom of the viewport dynamically detects nearby security terminals in real time:",
-      callout: "When within range (< 75px), radar turns EMERALD GREEN. Press [E], [SPACE], or click 'CONNECT' on the radar to establish a cryptographic downlink.",
-      accent: "green"
-    },
-    {
-      step: 4,
-      title: "TACTICAL DECRYPTION & TRANSIT WARP",
-      subtitle: "RIGHT PANE TERMINAL COCKPIT",
-      icon: "🔓",
-      desc: "Upon docking, the selected terminal mounts in your Decryption Cockpit. Enter your deciphered plaintext and press <strong>ENTER</strong> to submit.",
-      callout: "Stuck on a cipher? Click '💡 TACTICAL INTEL HINT' for non-spoiler conceptual clues. When both terminals are solved, engage the Transit Pod to teleport to the next sector!",
-      accent: "amber"
+  const renderCoachbar = () => {
+    if (!coachbar || !coachbarPill || !coachbarText) return;
+    if (!tutorialActive) {
+      coachbar.style.display = 'none';
+      return;
     }
-  ];
-
-  const renderTutorialStep = (step) => {
-    currentTutorialStep = step;
-    const data = TUTORIAL_STEPS[step - 1];
-    if (!data) return;
-    if (tutorialStepTag) {
-      tutorialStepTag.textContent = `STEP ${step} OF 4 // ${data.title.split('//')[0].trim()}`;
-    }
-
-    let keysHtml = '';
-    if (data.keys) {
-      keysHtml = `
-        <div class="tutorial-keys-row">
-          ${data.keys.map(k => `
-            <span style="font-size:11px;color:var(--text-secondary);">
-              <span class="key-badge">${k.label}</span> ${k.desc}
-            </span>
-          `).join('&nbsp;|&nbsp;')}
-        </div>
-      `;
-    }
-
-    if (tutorialBody) {
-      tutorialBody.innerHTML = `
-        <div class="tutorial-step-block">
-          <div class="tutorial-header-row">
-            <div class="tutorial-icon-large">${data.icon}</div>
-            <div>
-              <div class="tutorial-title">${data.title}</div>
-              <div class="tutorial-subtitle">${data.subtitle}</div>
-            </div>
-          </div>
-          <div class="tutorial-desc">${data.desc}</div>
-          ${keysHtml}
-          <div class="tutorial-callout accent-${data.accent}">
-            <span style="font-weight:bold;color:var(--neon-${data.accent === 'green' ? 'green' : data.accent === 'amber' ? 'amber' : 'cyan'});">⚡ OPERATOR DIRECTIVE:</span>
-            <span>${data.callout}</span>
-          </div>
-        </div>
-      `;
-    }
-
-    // Update dots
-    if (tutorialDots) {
-      const dots = tutorialDots.querySelectorAll('.tutorial-dot');
-      dots.forEach((dot, idx) => {
-        dot.classList.toggle('active', idx === step - 1);
-      });
-    }
-
-    // Update buttons
-    if (btnTutorialPrev) btnTutorialPrev.disabled = step === 1;
-    if (btnTutorialNext) {
-      btnTutorialNext.textContent = step === 4 ? "ENGAGE MISSION ▶" : "NEXT ▶";
+    coachbar.style.display = 'flex';
+    coachbarPill.textContent = `TUTORIAL ${tutorialStep}/3`;
+    if (tutorialStep === 1) {
+      coachbarText.innerHTML = 'Fly to <strong>Terminal [A]</strong> (<strong>WASD</strong> / <strong>Click Deck</strong>) and press <strong>[E]</strong> or <strong>CONNECT</strong> to dock.';
+    } else if (tutorialStep === 2) {
+      coachbarText.innerHTML = 'Slide the <strong>Caesar Frequency Tuner</strong> until English text locks in, then submit to decrypt <strong>Sector 01 [A]</strong>!';
+    } else {
+      coachbarText.innerHTML = '✔ <strong>[A]</strong> decrypted & saved! Now clear <strong>Terminal [B]</strong> and step onto the <strong>[T] Transit Pod</strong> to warp to Sector 02.';
     }
   };
 
-  const openTutorial = (step = 1) => {
-    audio.init();
-    audio.playRelayClick();
-    renderTutorialStep(step);
-    if (tutorialModal) tutorialModal.classList.add('active');
+  const startLiveTutorial = () => {
+    tutorialActive = true;
+    if (state.isSectorCleared(1)) {
+      tutorialStep = 3;
+    } else if (state.isNodeSolved(1, 'A')) {
+      tutorialStep = 3;
+    } else if (activeDockedNode === 'A' && state.currentSector === 1) {
+      tutorialStep = 2;
+    } else {
+      tutorialStep = 1;
+    }
+    renderCoachbar();
   };
 
-  const closeTutorial = (markSeen = true) => {
-    if (tutorialModal) tutorialModal.classList.remove('active');
+  const stopLiveTutorial = (markSeen = true) => {
+    tutorialActive = false;
+    renderCoachbar();
     if (markSeen) {
       localStorage.setItem('cipher_protocol_tutorial_seen', 'true');
     }
   };
 
-  if (btnTutorial) btnTutorial.onclick = () => openTutorial(1);
-  if (tutorialClose) tutorialClose.onclick = () => closeTutorial(true);
-  if (btnTutorialSkip) {
-    btnTutorialSkip.onclick = () => {
+  window.advanceTutorialOnDock = (nodeType) => {
+    if (!tutorialActive) return;
+    if (tutorialStep === 1 && state.currentSector === 1 && nodeType === 'A' && !state.isNodeSolved(1, 'A')) {
+      tutorialStep = 2;
+      renderCoachbar();
+    }
+  };
+
+  window.advanceTutorialOnSolve = (secNum, nodeType) => {
+    if (!tutorialActive) return;
+    if (secNum === 1 && nodeType === 'A' && tutorialStep <= 2) {
+      tutorialStep = 3;
+      renderCoachbar();
+    } else if (secNum === 1 && state.isSectorCleared(1)) {
+      stopLiveTutorial(true);
+    }
+  };
+
+  if (btnTutorial) {
+    btnTutorial.onclick = () => {
       audio.init();
       audio.playRelayClick();
-      closeTutorial(true);
+      startLiveTutorial();
     };
   }
-  if (btnTutorialPrev) {
-    btnTutorialPrev.onclick = () => {
+  if (btnCoachbarSkip) {
+    btnCoachbarSkip.onclick = () => {
       audio.init();
       audio.playRelayClick();
-      if (currentTutorialStep > 1) renderTutorialStep(currentTutorialStep - 1);
-    };
-  }
-  if (btnTutorialNext) {
-    btnTutorialNext.onclick = () => {
-      audio.init();
-      if (currentTutorialStep < 4) {
-        audio.playRelayClick();
-        renderTutorialStep(currentTutorialStep + 1);
-      } else {
-        audio.playSuccess();
-        closeTutorial(true);
-      }
-    };
-  }
-
-  if (tutorialDots) {
-    tutorialDots.onclick = (e) => {
-      const dot = e.target.closest('.tutorial-dot');
-      if (dot && dot.dataset.step) {
-        audio.init();
-        audio.playRelayClick();
-        renderTutorialStep(parseInt(dot.dataset.step, 10));
-      }
-    };
-  }
-
-  if (tutorialModal) {
-    tutorialModal.onclick = (e) => {
-      if (e.target === tutorialModal) closeTutorial(true);
+      stopLiveTutorial(true);
     };
   }
 
@@ -4292,19 +4319,27 @@ function bootstrapGame() {
     };
   }
 
-  // Keyboard Navigation: WASD / Arrows for Probe, E / Space to Dock, Escape to close modals
+  // Keyboard Navigation: WASD / Arrows for Probe, E / Space to Dock, M to Mute, Escape to close modals or undock
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      const hadModal = guideModal.classList.contains('active') || diagModal.classList.contains('active');
       guideModal.classList.remove('active');
       diagModal.classList.remove('active');
-      if (tutorialModal) tutorialModal.classList.remove('active');
+      if (!hadModal && activeDockedNode !== null) {
+        audio.init();
+        audio.playRelayClick();
+        activeDockedNode = null;
+        renderCurrentSector();
+      }
       return;
     }
 
     // Ignore probe flight keys if actively typing in an input field
     if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
 
-    if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') {
+    if (e.key === 'm' || e.key === 'M') {
+      btnSound.click();
+    } else if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') {
       if (engine) engine.attemptMove(0, -1);
     } else if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') {
       if (engine) engine.attemptMove(0, 1);
@@ -4324,11 +4359,9 @@ function bootstrapGame() {
   updateSectorTabs();
   renderCurrentSector();
 
-  // Auto-launch interactive onboarding tutorial on first visit
-  if (!localStorage.getItem('cipher_protocol_tutorial_seen')) {
-    setTimeout(() => {
-      openTutorial(1);
-    }, 350);
+  // Auto-launch live non-blocking tutorial on first visit if Sector 01 is not yet cleared
+  if (!localStorage.getItem('cipher_protocol_tutorial_seen') && !state.isSectorCleared(1)) {
+    startLiveTutorial();
   }
 }
 

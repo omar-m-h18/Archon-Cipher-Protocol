@@ -17,12 +17,26 @@ class PuzzleManager {
     // If already solved, display recovered log
     if (isSolved) {
       if (sectorNum === 10) {
+        const rank = this.state.getOperatorRank ? this.state.getOperatorRank() : 'S';
+        const timeStr = this.state.formatElapsedTime ? this.state.formatElapsedTime() : '00:00';
+        const hintsCount = Array.isArray(this.state.hintsUsed) ? this.state.hintsUsed.length : 0;
         container.innerHTML = `
           <div class="solved-intel-banner" style="border-color:var(--neon-green);background:rgba(0,255,102,0.12);padding:24px;text-align:center;">
             <div style="font-size:22px;font-weight:900;color:var(--neon-green);letter-spacing:0.1em;margin-bottom:10px;">★ MISSION ACCOMPLISHED: STATION ARCHON SECURED ★</div>
             <p style="color:#fff;font-size:14px;line-height:1.6;margin-bottom:14px;">
               Master Override Passkey <code>4096-ARCHON</code> confirmed. The rogue AI core has been neutralized. All 10 orbital sectors are back under manual command.
             </p>
+            <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;">
+              <div style="padding:8px 14px;background:rgba(0,240,255,0.12);border:1px solid var(--neon-cyan);border-radius:4px;font-size:12px;">
+                <span style="color:var(--text-muted);">OPERATOR RANK:</span> <strong style="color:var(--neon-amber);font-size:15px;">${rank}</strong>
+              </div>
+              <div style="padding:8px 14px;background:rgba(0,240,255,0.12);border:1px solid var(--neon-cyan);border-radius:4px;font-size:12px;">
+                <span style="color:var(--text-muted);">MISSION TIME:</span> <strong style="color:var(--neon-cyan);">${timeStr}</strong>
+              </div>
+              <div style="padding:8px 14px;background:rgba(0,240,255,0.12);border:1px solid var(--neon-cyan);border-radius:4px;font-size:12px;">
+                <span style="color:var(--text-muted);">HINTS USED:</span> <strong style="color:var(--neon-green);">${hintsCount}</strong>
+              </div>
+            </div>
             <div style="display:inline-block;padding:6px 14px;background:rgba(0,240,255,0.15);border:1px solid var(--neon-cyan);border-radius:4px;color:var(--neon-cyan);font-weight:bold;font-size:13px;">
               CIPHER PROTOCOL OVERRIDE COMPLETED 10 / 10
             </div>
@@ -113,6 +127,10 @@ class PuzzleManager {
     const drawer = wrap.querySelector('#term-hint-drawer');
     btn.onclick = () => {
       const isVisible = drawer.style.display !== 'none';
+      if (!isVisible && this.state && this.state.recordHintUsed) {
+        this.state.recordHintUsed(sectorNum, nodeType);
+        if (window.updateTelemetryHUD) window.updateTelemetryHUD();
+      }
       drawer.style.display = isVisible ? 'none' : 'block';
       btn.classList.toggle('active', !isVisible);
       btn.innerHTML = isVisible

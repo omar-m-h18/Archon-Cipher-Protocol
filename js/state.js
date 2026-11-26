@@ -19,6 +19,8 @@ class GameState {
     this.gameWon = false;
     this.soundEnabled = true;
     this.crtEnabled = true;
+    this.hintsUsed = [];
+    this.elapsedSeconds = 0;
 
     // Initialize node map for 10 sectors
     for (let i = 1; i <= 10; i++) {
@@ -44,6 +46,27 @@ class GameState {
     const s = parseInt(sectorNum, 10);
     const list = this.sectorSolvedNodes[s] || [];
     return list.includes(nodeId);
+  }
+
+  recordHintUsed(sectorNum, nodeId) {
+    const key = `${parseInt(sectorNum, 10)}${nodeId}`;
+    if (!this.hintsUsed.includes(key)) {
+      this.hintsUsed.push(key);
+      this.saveToStorage();
+    }
+  }
+
+  getOperatorRank() {
+    const count = this.hintsUsed.length;
+    if (count <= 2) return 'S';
+    if (count <= 6) return 'A';
+    return 'B';
+  }
+
+  formatElapsedTime() {
+    const mins = Math.floor(this.elapsedSeconds / 60);
+    const secs = this.elapsedSeconds % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   }
 
   // --- Mutation Methods ---
@@ -118,6 +141,8 @@ class GameState {
     this.statusMessage = "All mission records wiped. Sector 01 online.";
     this.playerX = 22;
     this.playerY = 5;
+    this.hintsUsed = [];
+    this.elapsedSeconds = 0;
 
     for (const key of STORAGE_KEYS) {
       try { localStorage.removeItem(key); } catch (e) {}
@@ -139,6 +164,8 @@ class GameState {
       game_won: this.gameWon,
       sound_enabled: this.soundEnabled,
       crt_enabled: this.crtEnabled,
+      hints_used: this.hintsUsed,
+      elapsed_seconds: this.elapsedSeconds,
       // CamelCase parity support
       unlockedSectors: this.unlockedSectors,
       clearedSectors: this.clearedSectors,
@@ -148,6 +175,8 @@ class GameState {
       gameWon: this.gameWon,
       soundEnabled: this.soundEnabled,
       crtEnabled: this.crtEnabled,
+      hintsUsed: this.hintsUsed,
+      elapsedSeconds: this.elapsedSeconds,
       savedAt: new Date().toISOString()
     };
   }
@@ -204,6 +233,20 @@ class GameState {
 
     const crt = data.crt_enabled !== undefined ? data.crt_enabled : data.crtEnabled;
     if (typeof crt === 'boolean') this.crtEnabled = crt;
+
+    const hints = data.hints_used || data.hintsUsed;
+    if (Array.isArray(hints)) {
+      this.hintsUsed = hints.filter(h => typeof h === 'string');
+    } else {
+      this.hintsUsed = [];
+    }
+
+    const elapsed = data.elapsed_seconds !== undefined ? data.elapsed_seconds : data.elapsedSeconds;
+    if (typeof elapsed === 'number' && elapsed >= 0) {
+      this.elapsedSeconds = Math.floor(elapsed);
+    } else {
+      this.elapsedSeconds = 0;
+    }
 
     return true;
   }
