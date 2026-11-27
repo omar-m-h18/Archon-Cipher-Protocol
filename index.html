@@ -31,13 +31,18 @@
       </div>
       <button class="btn-cyber" id="btn-sound" title="Toggle audio sound (M)">🔊 SOUND: ON</button>
       <button class="btn-cyber" id="btn-crt" title="Toggle CRT scanline overlay">📺 CRT: ON</button>
-      <button class="btn-cyber" id="btn-export" title="Export save game to JSON">💾 EXPORT</button>
-      <button class="btn-cyber" id="btn-import" title="Import save game from JSON">📁 IMPORT</button>
-      <input type="file" id="file-import-input" accept=".json" style="display:none;">
       <button class="btn-cyber" id="btn-tutorial" title="Launch Interactive Mission Onboarding Tutorial">🎓 TUTORIAL</button>
       <button class="btn-cyber" id="btn-guide" title="Cryptography Reference Handbook">📖 FIELD GUIDE</button>
-      <button class="btn-cyber" id="btn-diag" title="Automated verification test runner">🧪 TESTS</button>
-      <button class="btn-cyber btn-cyber-danger" id="btn-reset" title="Reset all game progress">↺ RESET</button>
+      <details class="system-menu-dropdown" id="system-menu-dropdown">
+        <summary class="btn-cyber">⚙ SYSTEM</summary>
+        <div class="system-menu-popover">
+          <button class="btn-cyber" id="btn-export" title="Export save game to JSON">💾 EXPORT SAVE</button>
+          <button class="btn-cyber" id="btn-import" title="Import save game from JSON">📁 IMPORT SAVE</button>
+          <input type="file" id="file-import-input" accept=".json" style="display:none;">
+          <button class="btn-cyber" id="btn-diag" title="Automated verification test runner">🧪 DIAGNOSTICS</button>
+          <button class="btn-cyber btn-cyber-danger" id="btn-reset" title="Reset all game progress">↺ RESET PROGRESS</button>
+        </div>
+      </details>
     </div>
   </header>
 
@@ -96,9 +101,9 @@
           <!-- Tactical HUD Controls & Keymap Overlay -->
           <div class="viewport-hud-bottom">
             <div class="hud-hint">
-              <span class="key-badge">WASD / ARROWS</span> Move Probe &nbsp;|&nbsp;
-              <span class="key-badge">CLICK DECK</span> Fly to Coordinate &nbsp;|&nbsp;
-              <span class="key-badge">E / SPACE</span> Dock Node
+              <span class="key-badge">CLICK / TAP ROOM</span> Fly &amp; Dock &nbsp;|&nbsp;
+              <span class="key-badge">WASD / ARROWS</span> Steer &nbsp;|&nbsp;
+              <span class="key-badge">E</span> Dock
             </div>
           </div>
         </div>
@@ -128,7 +133,7 @@
             RECOVERED STATION INTEL ARCHIVE (<span id="logs-count-label">0</span>)
           </div>
           <div class="logs-list-box" id="logs-list-box">
-            <div style="color:var(--text-muted);font-size:11px;">No station records recovered yet. Dock at terminals and solve ciphers to decrypt logs.</div>
+            <div style="color:var(--text-muted);font-size:11px;">No station records recovered yet. Decrypted logs contain clues for Sector 10's Master Override.</div>
           </div>
         </section>
       </section>
@@ -170,6 +175,42 @@
       <div style="display:flex;justify-content:flex-end;">
         <button class="btn-cyber btn-cyber-accent" id="btn-run-diag">RUN DIAGNOSTICS NOW</button>
       </div>
+    </div>
+  </div>
+
+  <!-- First-Run Mission Start Briefing -->
+  <div class="simple-modal-backdrop" id="start-briefing-modal">
+    <div class="simple-modal-card start-briefing-card">
+      <div style="display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border-dim);padding-bottom:12px;">
+        <div class="brand-icon" style="width:42px;height:42px;font-size:22px;">Ω</div>
+        <div>
+          <div style="font-size:16px;font-weight:900;color:#fff;letter-spacing:0.08em;">CIPHER PROTOCOL</div>
+          <div style="font-size:11px;color:var(--neon-cyan);letter-spacing:0.06em;">ORBITAL STATION RECOVERY // INCOMING TRANSMISSION</div>
+        </div>
+      </div>
+      <p style="font-size:13px;line-height:1.65;color:var(--text-secondary);margin:0;">
+        Rogue AI <strong style="color:var(--neon-amber);">ARCHON</strong> has locked down all 10 orbital sectors. Pilot your recon probe to each terminal, crack its cipher, and piece together the recovered intel logs to shut down the core.
+      </p>
+      <div class="start-loop-grid">
+        <div class="start-loop-item">
+          <div style="font-size:18px;">🧭</div>
+          <strong>1. FLY &amp; DOCK</strong>
+          <span>Click/tap a room or use WASD + E</span>
+        </div>
+        <div class="start-loop-item">
+          <div style="font-size:18px;">🔓</div>
+          <strong>2. CRACK CIPHER</strong>
+          <span>Solve Terminal [A] &amp; [B] in each sector</span>
+        </div>
+        <div class="start-loop-item">
+          <div style="font-size:18px;">🚀</div>
+          <strong>3. WARP FORWARD</strong>
+          <span>Intel logs unlock Sector 10's override</span>
+        </div>
+      </div>
+      <button class="btn-cyber btn-cyber-accent" id="btn-launch-mission" style="width:100%;padding:12px;font-size:14px;font-weight:800;letter-spacing:0.08em;">
+        LAUNCH MISSION ▶
+      </button>
     </div>
   </div>
 

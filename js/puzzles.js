@@ -142,6 +142,22 @@ class PuzzleManager {
     container.appendChild(wrap);
   }
 
+  showFeedbackError(container, message) {
+    if (this.audio) this.audio.playError();
+    let el = container.querySelector('.puzzle-feedback-error');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'puzzle-feedback-error';
+      const area = container.querySelector('.puzzle-interactive-area') || container;
+      area.appendChild(el);
+    } else {
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.animation = '';
+    }
+    el.textContent = `✖ ${message}`;
+  }
+
   triggerSolve(sectorNum, nodeType, log) {
     if (this.audio) {
       if (sectorNum === 10) this.audio.playVictoryFanfare();
@@ -189,7 +205,7 @@ class PuzzleManager {
       if (caesarCipher(enc, -s) === target) {
         this.triggerSolve(1, 'A', `SECTOR 01 [A]: Decrypted Caesar frequency (Shift ${s}): "${target}"`);
       } else {
-        if (this.audio) this.audio.playError();
+        this.showFeedbackError(c, "Signal still scrambled — slide SHIFT until readable English locks in.");
       }
     };
   }
@@ -197,25 +213,43 @@ class PuzzleManager {
   renderS1B(c) {
     const target = SECTOR_DATA[1].p2_plain;
     const enc = SECTOR_DATA[1].p2_enc;
+    const firstWord = target.split(' ')[0];
 
     c.innerHTML = `
-      <div class="puzzle-instruction">Audio packet reversed in memory. Invert the character sequence to recover the directive:</div>
+      <div class="puzzle-instruction">Audio packet was recorded backward. Read it right-to-left and type the decoded directive:</div>
       <div class="puzzle-interactive-area">
-        <div style="font-size:11px;color:var(--text-muted);width:100%;">RAW PACKET: <strong style="color:var(--neon-amber);">${enc}</strong></div>
+        <div style="font-size:11px;color:var(--text-muted);width:100%;">RAW PACKET: <strong style="color:var(--neon-amber);letter-spacing:0.06em;">${enc}</strong></div>
+        <div id="s1b-match-bar" style="font-size:11px;color:var(--text-muted);width:100%;">DECODED MATCH: <strong style="color:var(--neon-cyan);">0 / ${target.length}</strong> chars</div>
         <div style="display:flex;gap:8px;width:100%;">
-          <input type="text" class="input-cyber" id="s1b-input" placeholder="TYPE DECODED DIRECTIVE...">
-          <button class="btn-cyber" id="s1b-rev" title="Auto-invert tool">INVERT</button>
+          <input type="text" class="input-cyber" id="s1b-input" placeholder="READ RIGHT-TO-LEFT & TYPE...">
+          <button class="btn-cyber" id="s1b-peek" title="Reveal the first word to get started">1ST WORD</button>
         </div>
         <button class="btn-cyber btn-cyber-accent" id="s1b-btn" style="width:100%;">TRANSMIT DIRECTIVE</button>
       </div>
     `;
 
     const inp = c.querySelector('#s1b-input');
+    const matchBar = c.querySelector('#s1b-match-bar');
+
+    const updateMatch = () => {
+      const val = inp.value.toUpperCase();
+      let matched = 0;
+      while (matched < val.length && matched < target.length && val[matched] === target[matched]) {
+        matched++;
+      }
+      const allPrefixOk = val.length > 0 && matched === val.length;
+      inp.style.borderColor = val.length === 0 ? '' : allPrefixOk ? 'var(--neon-green)' : 'var(--neon-red)';
+      matchBar.innerHTML = `DECODED MATCH: <strong style="color:${allPrefixOk ? 'var(--neon-green)' : 'var(--neon-amber)'};">${matched} / ${target.length}</strong> chars`;
+    };
+
+    inp.oninput = updateMatch;
     inp.onkeydown = (e) => {
       if (e.key === 'Enter') c.querySelector('#s1b-btn').click();
     };
-    c.querySelector('#s1b-rev').onclick = () => {
-      inp.value = reverseCipher(enc);
+    c.querySelector('#s1b-peek').onclick = () => {
+      inp.value = `${firstWord} `;
+      updateMatch();
+      inp.focus();
       if (this.audio) this.audio.playRelayClick();
     };
 
@@ -223,7 +257,7 @@ class PuzzleManager {
       if (inp.value.trim().toUpperCase() === target) {
         this.triggerSolve(1, 'B', `SECTOR 01 [B]: Audio echo reversed: "${target}"`);
       } else {
-        if (this.audio) this.audio.playError();
+        this.showFeedbackError(c, "Directive mismatch — read the amber packet from right to left.");
       }
     };
   }

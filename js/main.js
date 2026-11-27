@@ -43,11 +43,16 @@ function bootstrapGame() {
   // Modals & Live Tutorial Coachbar
   const guideModal = document.getElementById('guide-modal');
   const diagModal = document.getElementById('diag-modal');
+  const startBriefingModal = document.getElementById('start-briefing-modal');
+  const btnLaunchMission = document.getElementById('btn-launch-mission');
+  const systemMenuDropdown = document.getElementById('system-menu-dropdown');
   const btnTutorial = document.getElementById('btn-tutorial');
   const coachbar = document.getElementById('tutorial-coachbar');
   const coachbarPill = document.getElementById('coachbar-step-pill');
   const coachbarText = document.getElementById('coachbar-text');
   const btnCoachbarSkip = document.getElementById('btn-coachbar-skip');
+
+  let missionStarted = state.clearedSectors.length > 0 || state.recoveredLogs.length > 0 || state.elapsedSeconds > 0;
 
   // 0. Tactical Engine Initialization & Spatial Drone Exploration
   const canvas = document.getElementById('station-map-canvas');
@@ -164,7 +169,7 @@ function bootstrapGame() {
   updateTelemetryHUD();
 
   setInterval(() => {
-    if (!state.gameWon && !document.hidden) {
+    if (missionStarted && !state.gameWon && !document.hidden) {
       state.elapsedSeconds = (state.elapsedSeconds || 0) + 1;
       updateTelemetryHUD();
       if (state.elapsedSeconds % 10 === 0) state.saveToStorage();
@@ -298,12 +303,14 @@ function bootstrapGame() {
               Press <strong>[E]</strong>, <strong>[SPACE]</strong>, or click <strong>CONNECT</strong> to jack into the neural firewall.
             </div>
             <div class="standby-nodes-status">
-              <div class="standby-node-chip ${cSolved ? 'solved' : 'unlocked'}">
-                <span style="font-weight:900;">[C]</span> MASTER CONSOLE: ${cSolved ? '✔ CLEARED' : '🔒 ACTIVE'}
+              <div class="standby-node-chip clickable-chip ${cSolved ? 'solved' : 'unlocked'}" data-quick-dock="C" title="Click to fly & dock at Master Console [C]">
+                <span style="font-weight:900;">[C]</span> MASTER CONSOLE: ${cSolved ? '✔ CLEARED' : '▶ DOCK'}
               </div>
             </div>
           </div>
         `;
+        const chipC = deckContainer.querySelector('[data-quick-dock="C"]');
+        if (chipC) chipC.onclick = () => focusTerminalCard('C');
       }
 
     } else {
@@ -376,20 +383,30 @@ function bootstrapGame() {
         deckContainer.innerHTML = `
           <div class="standby-roam-card" style="grid-column:1 / -1;">
             <div class="standby-icon-wrap">📡</div>
-            <div class="standby-title">PROBE IN FLIGHT // NO TERMINAL LINKED</div>
+            <div class="standby-title">READY TO DOCK // SELECT A TERMINAL</div>
             <div class="standby-desc">
-              Navigate your cybernetic probe (<strong>@</strong>) across the tactical map. Move close to <strong>Terminal A</strong> or <strong>Terminal B</strong> and press <strong>[E]</strong>, <strong>[SPACE]</strong>, or click <strong>CONNECT</strong> on the radar strip to establish a secure cryptographic downlink.
+              Click a room on the map (or click a terminal below) to fly your probe and start decrypting. Keyboard: <strong>WASD</strong> to fly, <strong>E</strong> to dock.
             </div>
             <div class="standby-nodes-status">
-              <div class="standby-node-chip ${aSolved ? 'solved' : 'unlocked'}">
-                <span style="font-weight:900;">[A]</span> ${data.rooms ? data.rooms[0].name : 'TERMINAL ALPHA'}: ${aSolved ? '✔ DECRYPTED' : '🔒 LOCKED'}
+              <div class="standby-node-chip clickable-chip ${aSolved ? 'solved' : 'unlocked'}" data-quick-dock="A" title="Click to fly & dock at Terminal [A]">
+                <span style="font-weight:900;">[A]</span> ${data.rooms ? data.rooms[0].name : 'TERMINAL ALPHA'}: ${aSolved ? '✔ DECRYPTED' : '▶ DOCK'}
               </div>
-              <div class="standby-node-chip ${bSolved ? 'solved' : 'unlocked'}">
-                <span style="font-weight:900;">[B]</span> ${data.rooms ? data.rooms[1].name : 'TERMINAL BETA'}: ${bSolved ? '✔ DECRYPTED' : '🔒 LOCKED'}
+              <div class="standby-node-chip clickable-chip ${bSolved ? 'solved' : 'unlocked'}" data-quick-dock="B" title="Click to fly & dock at Terminal [B]">
+                <span style="font-weight:900;">[B]</span> ${data.rooms ? data.rooms[1].name : 'TERMINAL BETA'}: ${bSolved ? '✔ DECRYPTED' : '▶ DOCK'}
               </div>
             </div>
           </div>
         `;
+        deckContainer.querySelectorAll('[data-quick-dock]').forEach(chip => {
+          chip.onclick = () => {
+            const node = chip.dataset.quickDock;
+            if (engine && engine.currentMapData && engine.currentMapData.rooms) {
+              const r = engine.currentMapData.rooms.find(rm => rm.node === node);
+              if (r) engine.setFlightTarget(r.x + r.w / 2, r.y + r.h / 2);
+            }
+            focusTerminalCard(node);
+          };
+        });
       }
     }
 
@@ -474,7 +491,7 @@ function bootstrapGame() {
     coachbar.style.display = 'flex';
     coachbarPill.textContent = `TUTORIAL ${tutorialStep}/3`;
     if (tutorialStep === 1) {
-      coachbarText.innerHTML = 'Fly to <strong>Terminal [A]</strong> (<strong>WASD</strong> / <strong>Click Deck</strong>) and press <strong>[E]</strong> or <strong>CONNECT</strong> to dock.';
+      coachbarText.innerHTML = 'Click <strong>Terminal [A]</strong> on the map (or fly with <strong>WASD</strong> + <strong>E</strong>) to dock.';
     } else if (tutorialStep === 2) {
       coachbarText.innerHTML = 'Slide the <strong>Caesar Frequency Tuner</strong> until English text locks in, then submit to decrypt <strong>Sector 01 [A]</strong>!';
     } else {
@@ -650,9 +667,34 @@ function bootstrapGame() {
   updateSectorTabs();
   renderCurrentSector();
 
-  // Auto-launch live non-blocking tutorial on first visit if Sector 01 is not yet cleared
-  if (!localStorage.getItem('cipher_protocol_tutorial_seen') && !state.isSectorCleared(1)) {
-    startLiveTutorial();
+  // Close system dropdown when clicking outside or selecting an action
+  if (systemMenuDropdown) {
+    document.addEventListener('click', (e) => {
+      if (!systemMenuDropdown.contains(e.target)) systemMenuDropdown.open = false;
+    });
+    systemMenuDropdown.querySelectorAll('.btn-cyber').forEach(b => {
+      b.addEventListener('click', () => { systemMenuDropdown.open = false; });
+    });
+  }
+
+  // First-run mission briefing overlay (gates timer until player clicks Launch)
+  const beginMissionFlow = () => {
+    missionStarted = true;
+    if (startBriefingModal) startBriefingModal.classList.remove('active');
+    if (!localStorage.getItem('cipher_protocol_tutorial_seen') && !state.isSectorCleared(1)) {
+      startLiveTutorial();
+    }
+  };
+
+  if (!missionStarted && startBriefingModal && btnLaunchMission) {
+    startBriefingModal.classList.add('active');
+    btnLaunchMission.onclick = () => {
+      audio.init();
+      audio.playSuccess();
+      beginMissionFlow();
+    };
+  } else {
+    beginMissionFlow();
   }
 }
 

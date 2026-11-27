@@ -977,6 +977,112 @@ body {
   line-height: 1.4;
 }
 
+/* ==========================================================================
+   Header System Dropdown, Start Briefing & Puzzle Feedback
+   ========================================================================== */
+.system-menu-dropdown {
+  position: relative;
+}
+
+.system-menu-dropdown summary {
+  list-style: none;
+  user-select: none;
+}
+
+.system-menu-dropdown summary::-webkit-details-marker {
+  display: none;
+}
+
+.system-menu-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 175px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-bright);
+  border-radius: 6px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 200;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+}
+
+.system-menu-popover .btn-cyber {
+  width: 100%;
+  text-align: left;
+  font-size: 11px;
+}
+
+.start-briefing-card {
+  max-width: 560px;
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 36px rgba(0, 240, 255, 0.18);
+  padding: 24px;
+  gap: 16px;
+}
+
+.start-loop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .start-loop-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.start-loop-item {
+  background: rgba(0, 240, 255, 0.05);
+  border: 1px solid var(--border-dim);
+  border-radius: 6px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.start-loop-item strong {
+  color: var(--text-primary);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+
+.standby-node-chip.clickable-chip {
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.standby-node-chip.clickable-chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
+}
+
+.puzzle-feedback-error {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: rgba(255, 51, 68, 0.12);
+  border: 1px solid var(--neon-red);
+  color: var(--neon-red);
+  font-size: 12px;
+  width: 100%;
+  animation: shakeError 0.3s ease;
+}
+
+@keyframes shakeError {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
 
 
 
@@ -1096,13 +1202,18 @@ body {
       </div>
       <button class="btn-cyber" id="btn-sound" title="Toggle audio sound (M)">🔊 SOUND: ON</button>
       <button class="btn-cyber" id="btn-crt" title="Toggle CRT scanline overlay">📺 CRT: ON</button>
-      <button class="btn-cyber" id="btn-export" title="Export save game to JSON">💾 EXPORT</button>
-      <button class="btn-cyber" id="btn-import" title="Import save game from JSON">📁 IMPORT</button>
-      <input type="file" id="file-import-input" accept=".json" style="display:none;">
       <button class="btn-cyber" id="btn-tutorial" title="Launch Interactive Mission Onboarding Tutorial">🎓 TUTORIAL</button>
       <button class="btn-cyber" id="btn-guide" title="Cryptography Reference Handbook">📖 FIELD GUIDE</button>
-      <button class="btn-cyber" id="btn-diag" title="Automated verification test runner">🧪 TESTS</button>
-      <button class="btn-cyber btn-cyber-danger" id="btn-reset" title="Reset all game progress">↺ RESET</button>
+      <details class="system-menu-dropdown" id="system-menu-dropdown">
+        <summary class="btn-cyber">⚙ SYSTEM</summary>
+        <div class="system-menu-popover">
+          <button class="btn-cyber" id="btn-export" title="Export save game to JSON">💾 EXPORT SAVE</button>
+          <button class="btn-cyber" id="btn-import" title="Import save game from JSON">📁 IMPORT SAVE</button>
+          <input type="file" id="file-import-input" accept=".json" style="display:none;">
+          <button class="btn-cyber" id="btn-diag" title="Automated verification test runner">🧪 DIAGNOSTICS</button>
+          <button class="btn-cyber btn-cyber-danger" id="btn-reset" title="Reset all game progress">↺ RESET PROGRESS</button>
+        </div>
+      </details>
     </div>
   </header>
 
@@ -1161,9 +1272,9 @@ body {
           <!-- Tactical HUD Controls & Keymap Overlay -->
           <div class="viewport-hud-bottom">
             <div class="hud-hint">
-              <span class="key-badge">WASD / ARROWS</span> Move Probe &nbsp;|&nbsp;
-              <span class="key-badge">CLICK DECK</span> Fly to Coordinate &nbsp;|&nbsp;
-              <span class="key-badge">E / SPACE</span> Dock Node
+              <span class="key-badge">CLICK / TAP ROOM</span> Fly &amp; Dock &nbsp;|&nbsp;
+              <span class="key-badge">WASD / ARROWS</span> Steer &nbsp;|&nbsp;
+              <span class="key-badge">E</span> Dock
             </div>
           </div>
         </div>
@@ -1193,7 +1304,7 @@ body {
             RECOVERED STATION INTEL ARCHIVE (<span id="logs-count-label">0</span>)
           </div>
           <div class="logs-list-box" id="logs-list-box">
-            <div style="color:var(--text-muted);font-size:11px;">No station records recovered yet. Dock at terminals and solve ciphers to decrypt logs.</div>
+            <div style="color:var(--text-muted);font-size:11px;">No station records recovered yet. Decrypted logs contain clues for Sector 10's Master Override.</div>
           </div>
         </section>
       </section>
@@ -1235,6 +1346,42 @@ body {
       <div style="display:flex;justify-content:flex-end;">
         <button class="btn-cyber btn-cyber-accent" id="btn-run-diag">RUN DIAGNOSTICS NOW</button>
       </div>
+    </div>
+  </div>
+
+  <!-- First-Run Mission Start Briefing -->
+  <div class="simple-modal-backdrop" id="start-briefing-modal">
+    <div class="simple-modal-card start-briefing-card">
+      <div style="display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border-dim);padding-bottom:12px;">
+        <div class="brand-icon" style="width:42px;height:42px;font-size:22px;">Ω</div>
+        <div>
+          <div style="font-size:16px;font-weight:900;color:#fff;letter-spacing:0.08em;">CIPHER PROTOCOL</div>
+          <div style="font-size:11px;color:var(--neon-cyan);letter-spacing:0.06em;">ORBITAL STATION RECOVERY // INCOMING TRANSMISSION</div>
+        </div>
+      </div>
+      <p style="font-size:13px;line-height:1.65;color:var(--text-secondary);margin:0;">
+        Rogue AI <strong style="color:var(--neon-amber);">ARCHON</strong> has locked down all 10 orbital sectors. Pilot your recon probe to each terminal, crack its cipher, and piece together the recovered intel logs to shut down the core.
+      </p>
+      <div class="start-loop-grid">
+        <div class="start-loop-item">
+          <div style="font-size:18px;">🧭</div>
+          <strong>1. FLY &amp; DOCK</strong>
+          <span>Click/tap a room or use WASD + E</span>
+        </div>
+        <div class="start-loop-item">
+          <div style="font-size:18px;">🔓</div>
+          <strong>2. CRACK CIPHER</strong>
+          <span>Solve Terminal [A] &amp; [B] in each sector</span>
+        </div>
+        <div class="start-loop-item">
+          <div style="font-size:18px;">🚀</div>
+          <strong>3. WARP FORWARD</strong>
+          <span>Intel logs unlock Sector 10's override</span>
+        </div>
+      </div>
+      <button class="btn-cyber btn-cyber-accent" id="btn-launch-mission" style="width:100%;padding:12px;font-size:14px;font-weight:800;letter-spacing:0.08em;">
+        LAUNCH MISSION ▶
+      </button>
     </div>
   </div>
 
@@ -2685,6 +2832,22 @@ class PuzzleManager {
     container.appendChild(wrap);
   }
 
+  showFeedbackError(container, message) {
+    if (this.audio) this.audio.playError();
+    let el = container.querySelector('.puzzle-feedback-error');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'puzzle-feedback-error';
+      const area = container.querySelector('.puzzle-interactive-area') || container;
+      area.appendChild(el);
+    } else {
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.animation = '';
+    }
+    el.textContent = `✖ ${message}`;
+  }
+
   triggerSolve(sectorNum, nodeType, log) {
     if (this.audio) {
       if (sectorNum === 10) this.audio.playVictoryFanfare();
@@ -2732,7 +2895,7 @@ class PuzzleManager {
       if (caesarCipher(enc, -s) === target) {
         this.triggerSolve(1, 'A', `SECTOR 01 [A]: Decrypted Caesar frequency (Shift ${s}): "${target}"`);
       } else {
-        if (this.audio) this.audio.playError();
+        this.showFeedbackError(c, "Signal still scrambled — slide SHIFT until readable English locks in.");
       }
     };
   }
@@ -2740,25 +2903,43 @@ class PuzzleManager {
   renderS1B(c) {
     const target = SECTOR_DATA[1].p2_plain;
     const enc = SECTOR_DATA[1].p2_enc;
+    const firstWord = target.split(' ')[0];
 
     c.innerHTML = `
-      <div class="puzzle-instruction">Audio packet reversed in memory. Invert the character sequence to recover the directive:</div>
+      <div class="puzzle-instruction">Audio packet was recorded backward. Read it right-to-left and type the decoded directive:</div>
       <div class="puzzle-interactive-area">
-        <div style="font-size:11px;color:var(--text-muted);width:100%;">RAW PACKET: <strong style="color:var(--neon-amber);">${enc}</strong></div>
+        <div style="font-size:11px;color:var(--text-muted);width:100%;">RAW PACKET: <strong style="color:var(--neon-amber);letter-spacing:0.06em;">${enc}</strong></div>
+        <div id="s1b-match-bar" style="font-size:11px;color:var(--text-muted);width:100%;">DECODED MATCH: <strong style="color:var(--neon-cyan);">0 / ${target.length}</strong> chars</div>
         <div style="display:flex;gap:8px;width:100%;">
-          <input type="text" class="input-cyber" id="s1b-input" placeholder="TYPE DECODED DIRECTIVE...">
-          <button class="btn-cyber" id="s1b-rev" title="Auto-invert tool">INVERT</button>
+          <input type="text" class="input-cyber" id="s1b-input" placeholder="READ RIGHT-TO-LEFT & TYPE...">
+          <button class="btn-cyber" id="s1b-peek" title="Reveal the first word to get started">1ST WORD</button>
         </div>
         <button class="btn-cyber btn-cyber-accent" id="s1b-btn" style="width:100%;">TRANSMIT DIRECTIVE</button>
       </div>
     `;
 
     const inp = c.querySelector('#s1b-input');
+    const matchBar = c.querySelector('#s1b-match-bar');
+
+    const updateMatch = () => {
+      const val = inp.value.toUpperCase();
+      let matched = 0;
+      while (matched < val.length && matched < target.length && val[matched] === target[matched]) {
+        matched++;
+      }
+      const allPrefixOk = val.length > 0 && matched === val.length;
+      inp.style.borderColor = val.length === 0 ? '' : allPrefixOk ? 'var(--neon-green)' : 'var(--neon-red)';
+      matchBar.innerHTML = `DECODED MATCH: <strong style="color:${allPrefixOk ? 'var(--neon-green)' : 'var(--neon-amber)'};">${matched} / ${target.length}</strong> chars`;
+    };
+
+    inp.oninput = updateMatch;
     inp.onkeydown = (e) => {
       if (e.key === 'Enter') c.querySelector('#s1b-btn').click();
     };
-    c.querySelector('#s1b-rev').onclick = () => {
-      inp.value = reverseCipher(enc);
+    c.querySelector('#s1b-peek').onclick = () => {
+      inp.value = `${firstWord} `;
+      updateMatch();
+      inp.focus();
       if (this.audio) this.audio.playRelayClick();
     };
 
@@ -2766,7 +2947,7 @@ class PuzzleManager {
       if (inp.value.trim().toUpperCase() === target) {
         this.triggerSolve(1, 'B', `SECTOR 01 [B]: Audio echo reversed: "${target}"`);
       } else {
-        if (this.audio) this.audio.playError();
+        this.showFeedbackError(c, "Directive mismatch — read the amber packet from right to left.");
       }
     };
   }
@@ -3752,11 +3933,16 @@ function bootstrapGame() {
   // Modals & Live Tutorial Coachbar
   const guideModal = document.getElementById('guide-modal');
   const diagModal = document.getElementById('diag-modal');
+  const startBriefingModal = document.getElementById('start-briefing-modal');
+  const btnLaunchMission = document.getElementById('btn-launch-mission');
+  const systemMenuDropdown = document.getElementById('system-menu-dropdown');
   const btnTutorial = document.getElementById('btn-tutorial');
   const coachbar = document.getElementById('tutorial-coachbar');
   const coachbarPill = document.getElementById('coachbar-step-pill');
   const coachbarText = document.getElementById('coachbar-text');
   const btnCoachbarSkip = document.getElementById('btn-coachbar-skip');
+
+  let missionStarted = state.clearedSectors.length > 0 || state.recoveredLogs.length > 0 || state.elapsedSeconds > 0;
 
   // 0. Tactical Engine Initialization & Spatial Drone Exploration
   const canvas = document.getElementById('station-map-canvas');
@@ -3873,7 +4059,7 @@ function bootstrapGame() {
   updateTelemetryHUD();
 
   setInterval(() => {
-    if (!state.gameWon && !document.hidden) {
+    if (missionStarted && !state.gameWon && !document.hidden) {
       state.elapsedSeconds = (state.elapsedSeconds || 0) + 1;
       updateTelemetryHUD();
       if (state.elapsedSeconds % 10 === 0) state.saveToStorage();
@@ -4007,12 +4193,14 @@ function bootstrapGame() {
               Press <strong>[E]</strong>, <strong>[SPACE]</strong>, or click <strong>CONNECT</strong> to jack into the neural firewall.
             </div>
             <div class="standby-nodes-status">
-              <div class="standby-node-chip ${cSolved ? 'solved' : 'unlocked'}">
-                <span style="font-weight:900;">[C]</span> MASTER CONSOLE: ${cSolved ? '✔ CLEARED' : '🔒 ACTIVE'}
+              <div class="standby-node-chip clickable-chip ${cSolved ? 'solved' : 'unlocked'}" data-quick-dock="C" title="Click to fly & dock at Master Console [C]">
+                <span style="font-weight:900;">[C]</span> MASTER CONSOLE: ${cSolved ? '✔ CLEARED' : '▶ DOCK'}
               </div>
             </div>
           </div>
         `;
+        const chipC = deckContainer.querySelector('[data-quick-dock="C"]');
+        if (chipC) chipC.onclick = () => focusTerminalCard('C');
       }
 
     } else {
@@ -4085,20 +4273,30 @@ function bootstrapGame() {
         deckContainer.innerHTML = `
           <div class="standby-roam-card" style="grid-column:1 / -1;">
             <div class="standby-icon-wrap">📡</div>
-            <div class="standby-title">PROBE IN FLIGHT // NO TERMINAL LINKED</div>
+            <div class="standby-title">READY TO DOCK // SELECT A TERMINAL</div>
             <div class="standby-desc">
-              Navigate your cybernetic probe (<strong>@</strong>) across the tactical map. Move close to <strong>Terminal A</strong> or <strong>Terminal B</strong> and press <strong>[E]</strong>, <strong>[SPACE]</strong>, or click <strong>CONNECT</strong> on the radar strip to establish a secure cryptographic downlink.
+              Click a room on the map (or click a terminal below) to fly your probe and start decrypting. Keyboard: <strong>WASD</strong> to fly, <strong>E</strong> to dock.
             </div>
             <div class="standby-nodes-status">
-              <div class="standby-node-chip ${aSolved ? 'solved' : 'unlocked'}">
-                <span style="font-weight:900;">[A]</span> ${data.rooms ? data.rooms[0].name : 'TERMINAL ALPHA'}: ${aSolved ? '✔ DECRYPTED' : '🔒 LOCKED'}
+              <div class="standby-node-chip clickable-chip ${aSolved ? 'solved' : 'unlocked'}" data-quick-dock="A" title="Click to fly & dock at Terminal [A]">
+                <span style="font-weight:900;">[A]</span> ${data.rooms ? data.rooms[0].name : 'TERMINAL ALPHA'}: ${aSolved ? '✔ DECRYPTED' : '▶ DOCK'}
               </div>
-              <div class="standby-node-chip ${bSolved ? 'solved' : 'unlocked'}">
-                <span style="font-weight:900;">[B]</span> ${data.rooms ? data.rooms[1].name : 'TERMINAL BETA'}: ${bSolved ? '✔ DECRYPTED' : '🔒 LOCKED'}
+              <div class="standby-node-chip clickable-chip ${bSolved ? 'solved' : 'unlocked'}" data-quick-dock="B" title="Click to fly & dock at Terminal [B]">
+                <span style="font-weight:900;">[B]</span> ${data.rooms ? data.rooms[1].name : 'TERMINAL BETA'}: ${bSolved ? '✔ DECRYPTED' : '▶ DOCK'}
               </div>
             </div>
           </div>
         `;
+        deckContainer.querySelectorAll('[data-quick-dock]').forEach(chip => {
+          chip.onclick = () => {
+            const node = chip.dataset.quickDock;
+            if (engine && engine.currentMapData && engine.currentMapData.rooms) {
+              const r = engine.currentMapData.rooms.find(rm => rm.node === node);
+              if (r) engine.setFlightTarget(r.x + r.w / 2, r.y + r.h / 2);
+            }
+            focusTerminalCard(node);
+          };
+        });
       }
     }
 
@@ -4183,7 +4381,7 @@ function bootstrapGame() {
     coachbar.style.display = 'flex';
     coachbarPill.textContent = `TUTORIAL ${tutorialStep}/3`;
     if (tutorialStep === 1) {
-      coachbarText.innerHTML = 'Fly to <strong>Terminal [A]</strong> (<strong>WASD</strong> / <strong>Click Deck</strong>) and press <strong>[E]</strong> or <strong>CONNECT</strong> to dock.';
+      coachbarText.innerHTML = 'Click <strong>Terminal [A]</strong> on the map (or fly with <strong>WASD</strong> + <strong>E</strong>) to dock.';
     } else if (tutorialStep === 2) {
       coachbarText.innerHTML = 'Slide the <strong>Caesar Frequency Tuner</strong> until English text locks in, then submit to decrypt <strong>Sector 01 [A]</strong>!';
     } else {
@@ -4359,9 +4557,34 @@ function bootstrapGame() {
   updateSectorTabs();
   renderCurrentSector();
 
-  // Auto-launch live non-blocking tutorial on first visit if Sector 01 is not yet cleared
-  if (!localStorage.getItem('cipher_protocol_tutorial_seen') && !state.isSectorCleared(1)) {
-    startLiveTutorial();
+  // Close system dropdown when clicking outside or selecting an action
+  if (systemMenuDropdown) {
+    document.addEventListener('click', (e) => {
+      if (!systemMenuDropdown.contains(e.target)) systemMenuDropdown.open = false;
+    });
+    systemMenuDropdown.querySelectorAll('.btn-cyber').forEach(b => {
+      b.addEventListener('click', () => { systemMenuDropdown.open = false; });
+    });
+  }
+
+  // First-run mission briefing overlay (gates timer until player clicks Launch)
+  const beginMissionFlow = () => {
+    missionStarted = true;
+    if (startBriefingModal) startBriefingModal.classList.remove('active');
+    if (!localStorage.getItem('cipher_protocol_tutorial_seen') && !state.isSectorCleared(1)) {
+      startLiveTutorial();
+    }
+  };
+
+  if (!missionStarted && startBriefingModal && btnLaunchMission) {
+    startBriefingModal.classList.add('active');
+    btnLaunchMission.onclick = () => {
+      audio.init();
+      audio.playSuccess();
+      beginMissionFlow();
+    };
+  } else {
+    beginMissionFlow();
   }
 }
 

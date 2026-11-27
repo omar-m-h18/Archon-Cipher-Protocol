@@ -967,6 +967,112 @@ body {
   line-height: 1.4;
 }
 
+/* ==========================================================================
+   Header System Dropdown, Start Briefing & Puzzle Feedback
+   ========================================================================== */
+.system-menu-dropdown {
+  position: relative;
+}
+
+.system-menu-dropdown summary {
+  list-style: none;
+  user-select: none;
+}
+
+.system-menu-dropdown summary::-webkit-details-marker {
+  display: none;
+}
+
+.system-menu-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 175px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-bright);
+  border-radius: 6px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 200;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+}
+
+.system-menu-popover .btn-cyber {
+  width: 100%;
+  text-align: left;
+  font-size: 11px;
+}
+
+.start-briefing-card {
+  max-width: 560px;
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 36px rgba(0, 240, 255, 0.18);
+  padding: 24px;
+  gap: 16px;
+}
+
+.start-loop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .start-loop-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.start-loop-item {
+  background: rgba(0, 240, 255, 0.05);
+  border: 1px solid var(--border-dim);
+  border-radius: 6px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.start-loop-item strong {
+  color: var(--text-primary);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+
+.standby-node-chip.clickable-chip {
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.standby-node-chip.clickable-chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
+}
+
+.puzzle-feedback-error {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: rgba(255, 51, 68, 0.12);
+  border: 1px solid var(--neon-red);
+  color: var(--neon-red);
+  font-size: 12px;
+  width: 100%;
+  animation: shakeError 0.3s ease;
+}
+
+@keyframes shakeError {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
 
 
 

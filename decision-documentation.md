@@ -30,3 +30,12 @@ This document records the key architectural and product decisions for **Archon C
   - Replace the Field Guide Sector 10 spoiler with the non-spoiler format `[2^12]-[AI_NAME]`.
   - Add `touchstart` canvas flight, a subtle directional waypoint chevron toward the nearest unsolved node, `M` to mute, and `Esc` to undock.
 - **Consequences:** Stronger sense of progression and replayability without altering core cipher solutions or breaking existing saves.
+
+## ADR-005: First-Time Player Onboarding & Tactile Puzzle Feedback
+- **Context:** A first-time stranger review revealed immediate cognitive overload (8 header buttons, ticking timer at `00:00` before reading, "NO TERMINAL LINKED" sounding like an error), silent wrong-answer failures when audio is muted, and an instant-solve `INVERT` button in Sector 01 `[B]`.
+- **Decision:**
+  - Group utility actions (`EXPORT`, `IMPORT`, `DIAGNOSTICS`, `RESET`) under a `⚙ SYSTEM` dropdown in `index.html`.
+  - Add a first-run `#start-briefing-modal` that explains the 3-step loop and gates the mission timer until the player clicks `LAUNCH MISSION ▶`.
+  - Make standby terminal chips clickable (`[data-quick-dock]`) to fly and dock directly.
+  - Add `PuzzleManager.showFeedbackError()` for visual red shake + inline guidance on wrong submissions, and replace S1B's instant-solve `INVERT` with a live character-match meter + optional `1ST WORD` helper.
+- **Consequences:** Immediate clarity for new players, zero silent failures without audio, and genuine puzzle satisfaction in Sector 01.
