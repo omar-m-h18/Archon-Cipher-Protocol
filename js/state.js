@@ -21,6 +21,11 @@ class GameState {
     this.crtEnabled = true;
     this.hintsUsed = [];
     this.elapsedSeconds = 0;
+    this.dailyCompletedDate = null;
+    this.dailyStreak = 0;
+    this.dailySolvedNodes = [];
+    this.endlessLevel = 1;
+    this.endlessSolvedNodes = [];
 
     // Initialize node map for 10 sectors
     for (let i = 1; i <= 10; i++) {
@@ -67,6 +72,36 @@ class GameState {
     const mins = Math.floor(this.elapsedSeconds / 60);
     const secs = this.elapsedSeconds % 60;
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  isDailyCompletedToday(todayKey) {
+    return this.dailyCompletedDate === todayKey;
+  }
+
+  recordDailyNode(nodeId, todayKey) {
+    if (!this.dailySolvedNodes.includes(nodeId)) {
+      this.dailySolvedNodes.push(nodeId);
+    }
+    if (this.dailySolvedNodes.includes('A') && this.dailySolvedNodes.includes('B')) {
+      if (this.dailyCompletedDate !== todayKey) {
+        this.dailyCompletedDate = todayKey;
+        this.dailyStreak = (this.dailyStreak || 0) + 1;
+      }
+    }
+    this.saveToStorage();
+  }
+
+  recordEndlessNode(nodeId) {
+    if (!this.endlessSolvedNodes.includes(nodeId)) {
+      this.endlessSolvedNodes.push(nodeId);
+    }
+    this.saveToStorage();
+  }
+
+  advanceEndlessLevel() {
+    this.endlessLevel = (this.endlessLevel || 1) + 1;
+    this.endlessSolvedNodes = [];
+    this.saveToStorage();
   }
 
   // --- Mutation Methods ---
@@ -166,6 +201,11 @@ class GameState {
       crt_enabled: this.crtEnabled,
       hints_used: this.hintsUsed,
       elapsed_seconds: this.elapsedSeconds,
+      daily_completed_date: this.dailyCompletedDate,
+      daily_streak: this.dailyStreak,
+      daily_solved_nodes: this.dailySolvedNodes,
+      endless_level: this.endlessLevel,
+      endless_solved_nodes: this.endlessSolvedNodes,
       // CamelCase parity support
       unlockedSectors: this.unlockedSectors,
       clearedSectors: this.clearedSectors,
@@ -247,6 +287,12 @@ class GameState {
     } else {
       this.elapsedSeconds = 0;
     }
+
+    this.dailyCompletedDate = data.daily_completed_date || null;
+    this.dailyStreak = typeof data.daily_streak === 'number' ? data.daily_streak : 0;
+    this.dailySolvedNodes = Array.isArray(data.daily_solved_nodes) ? data.daily_solved_nodes : [];
+    this.endlessLevel = typeof data.endless_level === 'number' && data.endless_level >= 1 ? data.endless_level : 1;
+    this.endlessSolvedNodes = Array.isArray(data.endless_solved_nodes) ? data.endless_solved_nodes : [];
 
     return true;
   }

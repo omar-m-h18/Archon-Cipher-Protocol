@@ -39,6 +39,9 @@ class TestSuite {
     // 4. State Persistence & Serialization
     this.testGameStatePersistence();
 
+    // 4b. Procedural Daily & Endless Generator
+    this.testProceduralGenerator();
+
     // 5. Zero External Asset & Zero Download Invariant
     this.testZeroExternalDependencies();
 
@@ -215,6 +218,18 @@ class TestSuite {
     const audio = window.cyberAudio;
     this.assert("Web Audio Engine - Synthesizer Initialized", Boolean(audio));
     this.assert("Web Audio Engine - Has Key SFX Methods", typeof audio.playStep === 'function' && typeof audio.playRelayClick === 'function' && typeof audio.playSuccess === 'function');
+  }
+
+  testProceduralGenerator() {
+    if (typeof generateProceduralSector !== 'function') {
+      this.assert("Procedural Generator - Loaded", false, "generateProceduralSector missing");
+      return;
+    }
+    const d1 = generateProceduralSector(20261127, 'daily', 0);
+    const d2 = generateProceduralSector(20261127, 'daily', 0);
+    this.assert("Procedural Generator - Deterministic Same-Seed Parity", d1.puzzleA.type === d2.puzzleA.type && d1.deckName === d2.deckName);
+    this.assert("Procedural Generator - Distinct A & B Types", d1.puzzleA.type !== d1.puzzleB.type);
+    this.assert("Procedural Generator - Valid Room Geometry", Array.isArray(d1.rooms) && d1.rooms.length === 3);
   }
 }
 

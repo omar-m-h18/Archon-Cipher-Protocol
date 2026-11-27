@@ -10,6 +10,7 @@
 | :--- | :--- | :--- |
 | [index.html](file:///home/omar/programming/Archon-Cipher-Protocol-linux/index.html) | UI shell, header telemetry, coachbar, Field Guide & Diagnostics modals | DOM IDs (`#station-map-canvas`, `#tutorial-coachbar`, `#btn-crt`) |
 | [js/maps.js](file:///home/omar/programming/Archon-Cipher-Protocol-linux/js/maps.js) | 10-sector deck layouts, room coordinates, cipher helpers | `SECTOR_DATA`, `generateSectorMap`, `caesarCipher`, `reverseCipher`, `evaluateWordleGuess` |
+| [js/procedural.js](file:///home/omar/programming/Archon-Cipher-Protocol-linux/js/procedural.js) | Seeded PRNG (`mulberry32`), Daily & Endless sector generators | `generateProceduralSector`, `renderProceduralPuzzle`, `getDailySeed` |
 | [js/engine.js](file:///home/omar/programming/Archon-Cipher-Protocol-linux/js/engine.js) | 60 FPS canvas viewport (`800x420`), probe lerp, touch/click flight, waypoint beacon | `TacticalEngine`, `window.tacticalEngine` |
 | [js/state.js](file:///home/omar/programming/Archon-Cipher-Protocol-linux/js/state.js) | Persistence (`localStorage`), JSON import/export, hint & rank telemetry | `GameState`, `window.gameState` |
 | [js/puzzles.js](file:///home/omar/programming/Archon-Cipher-Protocol-linux/js/puzzles.js) | 20 terminal mini-games (Sectors 01–10), hint drawer, Sector 10 debrief | `PuzzleManager`, `window.puzzleManager` |

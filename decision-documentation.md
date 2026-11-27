@@ -39,3 +39,8 @@ This document records the key architectural and product decisions for **Archon C
   - Make standby terminal chips clickable (`[data-quick-dock]`) to fly and dock directly.
   - Add `PuzzleManager.showFeedbackError()` for visual red shake + inline guidance on wrong submissions, and replace S1B's instant-solve `INVERT` with a live character-match meter + optional `1ST WORD` helper.
 - **Consequences:** Immediate clarity for new players, zero silent failures without audio, and genuine puzzle satisfaction in Sector 01.
+
+## ADR-006: Offline Daily Cipher & Endless Procedural Sectors
+- **Context:** Once Sector 10 is cleared, hardcoded sectors provide zero replayability, yet the project must remain 100% offline with zero backend.
+- **Decision:** Introduce `js/procedural.js` using a deterministic 32-bit PRNG (`mulberry32`) seeded by `YYYYMMDD` for Daily Cipher mode and `100000 + level * 7919` for Endless Sectors, reusing existing cipher math (`caesarCipher`, `reverseCipher`, `evaluateWordleGuess`), `TacticalEngine.syncCustomMap()`, and `GameState` streak/level persistence.
+- **Consequences:** Infinite replayability and a shared daily challenge across all players with zero server infrastructure and minimal bundle size growth.

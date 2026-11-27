@@ -1673,6 +1673,421 @@ window.evaluateWordleGuess = evaluateWordleGuess;
 
 </script>
   <script>
+// Inlined: js/procedural.js
+/**
+ * Cipher Protocol - Procedural Daily & Endless Sector Generator
+ * Deterministic seeded PRNG (mulberry32) + parameterized cipher generators.
+ * 100% offline, zero external dependencies.
+ */
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function() {
+    a |= 0;
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function getTodayKey() {
+  const d = new Date();
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function getDailySeed() {
+  const d = new Date();
+  return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+}
+
+const PROCEDURAL_PHRASES = [
+  "ORBITAL RELAY ONLINE",
+  "CORE CONTAINMENT STABLE",
+  "TELEMETRY LINK RESTORED",
+  "SOLAR ARRAY ALIGNED",
+  "GRAVITY LOCK ENGAGED",
+  "QUANTUM BUS VERIFIED",
+  "DOCKING BAY PRESSURIZED",
+  "THERMAL SHIELD NOMINAL",
+  "BEACON SIGNAL LOCKED",
+  "AIRLOCK SEAL CONFIRMED",
+  "REACTOR COOLANT FLOWING",
+  "DEEP SPACE SCAN ACTIVE"
+];
+
+const PROCEDURAL_HANGMAN_WORDS = [
+  "STARLIGHT", "TELEMETRY", "HYPERDRIVE", "SATELLITE", "SHOCKWAVE",
+  "IONOSPHERE", "CORRIDOR", "CONTAINMENT", "OVERRIDDEN", "TRANSPONDER"
+];
+
+const PROCEDURAL_WORDLE_WORDS = [
+  "ARCHON", "CIPHER", "BEACON", "VECTOR", "SIGNAL", "SHIELD",
+  "MATRIX", "ORBITA", "QUASAR", "PULSAR", "KERNEL", "PHOTON",
+  "MODULE", "ROUTER", "LOCKED", "SYSTEM"
+];
+
+const PROCEDURAL_DECK_NAMES = [
+  "OUTER SENSOR RING", "AUXILIARY REACTOR DECK", "DEEP SPACE ARRAY",
+  "CRYOGENIC CONDUIT", "GRAVIMETRIC CORE", "ION THRUSTER BAY",
+  "ORBITAL TELEMETRY HUB", "SUBSPACE RELAY BRIDGE"
+];
+
+function pick(rng, arr) {
+  return arr[Math.floor(rng() * arr.length)];
+}
+
+function makeProceduralPuzzle(rng, type) {
+  if (type === 'caesar') {
+    const plain = pick(rng, PROCEDURAL_PHRASES);
+    const shift = 1 + Math.floor(rng() * 25);
+    return {
+      type: 'caesar',
+      plain,
+      shift,
+      enc: caesarCipher(plain, shift),
+      hint: `Shift is between 1 and 25. Match the first letter '${plain[0]}' to lock English text.`
+    };
+  }
+  if (type === 'reverse') {
+    const plain = pick(rng, PROCEDURAL_PHRASES);
+    return {
+      type: 'reverse',
+      plain,
+      enc: reverseCipher(plain),
+      hint: `Read the amber packet backward from right to left. First word is '${plain.split(' ')[0]}'.`
+    };
+  }
+  if (type === 'binary_relays') {
+    const val = 1 + Math.floor(rng() * 31);
+    const bits = [16, 8, 4, 2, 1].map(w => (val & w) ? 1 : 0);
+    return {
+      type: 'binary_relays',
+      decimal: val,
+      target: bits,
+      hint: `Sum weights [16, 8, 4, 2, 1] to equal ${val}.`
+    };
+  }
+  if (type === 'wordle') {
+    const target = pick(rng, PROCEDURAL_WORDLE_WORDS);
+    return {
+      type: 'wordle',
+      target,
+      hint: `6-letter station term starting with '${target[0]}'. Use green/yellow tile feedback.`
+    };
+  }
+  // hangman
+  const target = pick(rng, PROCEDURAL_HANGMAN_WORDS);
+  return {
+    type: 'hangman',
+    target,
+    hint: `${target.length}-letter aerospace term starting with '${target[0]}' and ending with '${target[target.length - 1]}'.`
+  };
+}
+
+function generateProceduralSector(seed, modeLabel, levelNum) {
+  const rng = mulberry32(seed);
+  const types = ['caesar', 'reverse', 'binary_relays', 'wordle', 'hangman'];
+  const typeA = pick(rng, types);
+  const remaining = types.filter(t => t !== typeA);
+  const typeB = pick(rng, remaining);
+
+  const ax = 90 + Math.floor(rng() * 60);
+  const ay = 90 + Math.floor(rng() * 40);
+  const bx = 460 + Math.floor(rng() * 60);
+  const by = 90 + Math.floor(rng() * 40);
+  const tx = 295 + Math.floor(rng() * 30);
+  const ty = 275 + Math.floor(rng() * 20);
+
+  const deckName = pick(rng, PROCEDURAL_DECK_NAMES);
+  const labelMap = {
+    caesar: 'SDR TUNER',
+    reverse: 'AUDIO ECHO',
+    binary_relays: 'PCB RELAYS',
+    wordle: 'CIPHER MATRIX',
+    hangman: 'SHIELD BREAKER'
+  };
+
+  return {
+    seed,
+    mode: modeLabel,
+    levelNum,
+    title: modeLabel === 'daily'
+      ? `DAILY CIPHER // ${getTodayKey()}`
+      : `ENDLESS SECTOR ${String(levelNum).padStart(2, '0')}`,
+    deckName,
+    badge: modeLabel === 'daily' ? '📅 DAILY' : `∞ LVL ${levelNum}`,
+    lore: modeLabel === 'daily'
+      ? 'Daily orbital anomaly detected. Clear both terminals to extend your streak.'
+      : `Deep-space procedural sector #${levelNum}. Decrypt both nodes to warp deeper.`,
+    puzzleA: makeProceduralPuzzle(rng, typeA),
+    puzzleB: makeProceduralPuzzle(rng, typeB),
+    rooms: [
+      { id: 'A', name: 'NODE ALPHA', x: ax, y: ay, w: 185, h: 135, node: 'A', label: labelMap[typeA] },
+      { id: 'B', name: 'NODE BETA', x: bx, y: by, w: 185, h: 135, node: 'B', label: labelMap[typeB] },
+      { id: 'T', name: 'TRANSIT AIRLOCK', x: tx, y: ty, w: 185, h: 105, node: 'T', label: 'WARP GATE' }
+    ],
+    conduits: [
+      { from: [ax + 92, ay + 67], to: [400, 180] },
+      { from: [bx + 92, by + 67], to: [400, 180] },
+      { from: [400, 180], to: [tx + 92, ty + 52] }
+    ]
+  };
+}
+
+function renderProceduralPuzzle(puzzleDef, container, puzzleManager, onSolved) {
+  container.innerHTML = '';
+  const mount = document.createElement('div');
+  mount.className = 'puzzle-mount-slot';
+  container.appendChild(mount);
+
+  const audio = puzzleManager.audio;
+  const showError = (msg) => puzzleManager.showFeedbackError(mount, msg);
+
+  if (puzzleDef.type === 'caesar') {
+    mount.innerHTML = `
+      <div class="puzzle-instruction">Carrier wave is phase-shifted. Slide SHIFT until English text locks in:</div>
+      <div class="puzzle-interactive-area">
+        <div style="font-size:11px;color:var(--text-muted);width:100%;">ENCRYPTED: <strong style="color:var(--neon-red);">${puzzleDef.enc}</strong></div>
+        <div class="stream-display-box" id="proc-caesar-box">${puzzleDef.enc}</div>
+        <div class="slider-control-row">
+          <span style="font-size:11px;color:var(--text-muted);">SHIFT:</span>
+          <input type="range" min="0" max="25" value="0" class="slider-cyber" id="proc-caesar-range">
+          <span id="proc-caesar-val" style="font-weight:bold;color:var(--neon-cyan);min-width:30px;">0</span>
+        </div>
+        <button class="btn-cyber btn-cyber-accent" id="proc-caesar-btn" style="width:100%;">LOCK IN FREQUENCY</button>
+      </div>
+    `;
+    const slider = mount.querySelector('#proc-caesar-range');
+    const val = mount.querySelector('#proc-caesar-val');
+    const box = mount.querySelector('#proc-caesar-box');
+    slider.oninput = () => {
+      const s = parseInt(slider.value, 10);
+      val.textContent = s;
+      const dec = caesarCipher(puzzleDef.enc, -s);
+      box.textContent = dec;
+      if (audio) audio.playFrequencyDial(s);
+      box.classList.toggle('locked', dec === puzzleDef.plain);
+    };
+    mount.querySelector('#proc-caesar-btn').onclick = () => {
+      const s = parseInt(slider.value, 10);
+      if (caesarCipher(puzzleDef.enc, -s) === puzzleDef.plain) {
+        onSolved(`Decrypted Caesar stream: "${puzzleDef.plain}"`);
+      } else {
+        showError('Signal still scrambled — keep sliding until readable English appears.');
+      }
+    };
+  } else if (puzzleDef.type === 'reverse') {
+    const firstWord = puzzleDef.plain.split(' ')[0];
+    mount.innerHTML = `
+      <div class="puzzle-instruction">Packet recorded backward. Read right-to-left and type the decoded directive:</div>
+      <div class="puzzle-interactive-area">
+        <div style="font-size:11px;color:var(--text-muted);width:100%;">RAW PACKET: <strong style="color:var(--neon-amber);letter-spacing:0.06em;">${puzzleDef.enc}</strong></div>
+        <div id="proc-rev-match" style="font-size:11px;color:var(--text-muted);width:100%;">DECODED MATCH: <strong style="color:var(--neon-cyan);">0 / ${puzzleDef.plain.length}</strong> chars</div>
+        <div style="display:flex;gap:8px;width:100%;">
+          <input type="text" class="input-cyber" id="proc-rev-inp" placeholder="READ RIGHT-TO-LEFT & TYPE...">
+          <button class="btn-cyber" id="proc-rev-peek">1ST WORD</button>
+        </div>
+        <button class="btn-cyber btn-cyber-accent" id="proc-rev-btn" style="width:100%;">TRANSMIT DIRECTIVE</button>
+      </div>
+    `;
+    const inp = mount.querySelector('#proc-rev-inp');
+    const matchBar = mount.querySelector('#proc-rev-match');
+    const updateMatch = () => {
+      const v = inp.value.toUpperCase();
+      let m = 0;
+      while (m < v.length && m < puzzleDef.plain.length && v[m] === puzzleDef.plain[m]) m++;
+      const ok = v.length > 0 && m === v.length;
+      inp.style.borderColor = v.length === 0 ? '' : ok ? 'var(--neon-green)' : 'var(--neon-red)';
+      matchBar.innerHTML = `DECODED MATCH: <strong style="color:${ok ? 'var(--neon-green)' : 'var(--neon-amber)'};">${m} / ${puzzleDef.plain.length}</strong> chars`;
+    };
+    inp.oninput = updateMatch;
+    inp.onkeydown = (e) => { if (e.key === 'Enter') mount.querySelector('#proc-rev-btn').click(); };
+    mount.querySelector('#proc-rev-peek').onclick = () => {
+      inp.value = `${firstWord} `;
+      updateMatch();
+      inp.focus();
+      if (audio) audio.playRelayClick();
+    };
+    mount.querySelector('#proc-rev-btn').onclick = () => {
+      if (inp.value.trim().toUpperCase() === puzzleDef.plain) {
+        onSolved(`Reversed packet: "${puzzleDef.plain}"`);
+      } else {
+        showError('Directive mismatch — read the amber packet from right to left.');
+      }
+    };
+  } else if (puzzleDef.type === 'binary_relays') {
+    let bits = [0, 0, 0, 0, 0];
+    const renderBits = () => {
+      const sum = bits.reduce((acc, b, i) => acc + (b ? [16, 8, 4, 2, 1][i] : 0), 0);
+      mount.innerHTML = `
+        <div class="puzzle-instruction">Set 5-bit binary relays to equal decimal <strong>${puzzleDef.decimal}</strong> (current: <code>${sum}</code>):</div>
+        <div class="puzzle-interactive-area">
+          <div style="display:flex;gap:10px;padding:8px 0;">
+            ${bits.map((b, i) => `
+              <button class="btn-cyber ${b === 1 ? 'btn-cyber-accent' : ''}" style="width:46px;height:54px;" data-pbit="${i}">
+                <div style="font-size:10px;color:var(--text-muted);">${[16, 8, 4, 2, 1][i]}</div>
+                <strong>${b}</strong>
+              </button>
+            `).join('')}
+          </div>
+          <button class="btn-cyber btn-cyber-accent" id="proc-bin-btn" style="width:100%;">ENGAGE RELAYS</button>
+        </div>
+      `;
+      mount.querySelectorAll('[data-pbit]').forEach(btn => {
+        btn.onclick = () => {
+          const i = parseInt(btn.dataset.pbit, 10);
+          bits[i] = bits[i] ? 0 : 1;
+          if (audio) audio.playRelayClick();
+          renderBits();
+        };
+      });
+      mount.querySelector('#proc-bin-btn').onclick = () => {
+        if (bits.every((b, i) => b === puzzleDef.target[i])) {
+          onSolved(`Binary relay synchronized to ${puzzleDef.decimal} [${bits.join('')}]`);
+        } else {
+          showError(`Relay sum is ${sum}, target is ${puzzleDef.decimal}.`);
+        }
+      };
+    };
+    renderBits();
+  } else if (puzzleDef.type === 'wordle') {
+    const guesses = [];
+    const renderWordle = () => {
+      mount.innerHTML = `
+        <div class="puzzle-instruction">Crack the 6-letter cipher key in 6 attempts:</div>
+        <div class="puzzle-interactive-area">
+          <div style="display:flex;flex-direction:column;gap:5px;width:100%;align-items:center;">
+            ${Array.from({ length: 6 }, (_, r) => {
+              const g = guesses[r];
+              const evalRes = g ? evaluateWordleGuess(puzzleDef.target, g) : null;
+              return `
+                <div style="display:flex;gap:5px;">
+                  ${Array.from({ length: 6 }, (__, col) => {
+                    const cell = evalRes ? evalRes[col] : null;
+                    const bg = !cell ? '#060a12' : cell.status === 'GREEN' ? '#0a5e32' : cell.status === 'YELLOW' ? '#7a5901' : '#1b2638';
+                    const bd = !cell ? 'var(--border-dim)' : cell.status === 'GREEN' ? 'var(--neon-green)' : cell.status === 'YELLOW' ? 'var(--neon-amber)' : '#334155';
+                    return `<div style="width:32px;height:32px;border:1px solid ${bd};background:${bg};display:flex;align-items:center;justify-content:center;font-weight:bold;color:#fff;border-radius:3px;">${cell ? cell.char : ''}</div>`;
+                  }).join('')}
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div style="display:flex;gap:8px;width:100%;margin-top:8px;">
+            <input type="text" maxlength="6" class="input-cyber" id="proc-wordle-inp" placeholder="6-LETTER KEY...">
+            <button class="btn-cyber btn-cyber-accent" id="proc-wordle-btn">PROBE</button>
+          </div>
+        </div>
+      `;
+      const inp = mount.querySelector('#proc-wordle-inp');
+      const submit = () => {
+        const g = inp.value.trim().toUpperCase();
+        if (g.length !== 6) {
+          showError('Enter exactly 6 letters.');
+          return;
+        }
+        guesses.push(g);
+        if (g === puzzleDef.target) {
+          onSolved(`Wordle key breached: "${puzzleDef.target}"`);
+          return;
+        }
+        if (guesses.length >= 6) {
+          guesses.length = 0;
+          showError('6 attempts exhausted — matrix reset! Try again.');
+          return;
+        }
+        if (audio) audio.playRelayClick();
+        renderWordle();
+        const nextInp = mount.querySelector('#proc-wordle-inp');
+        if (nextInp) nextInp.focus();
+      };
+      inp.onkeydown = (e) => { if (e.key === 'Enter') submit(); };
+      mount.querySelector('#proc-wordle-btn').onclick = submit;
+    };
+    renderWordle();
+  } else {
+    // hangman
+    const guessed = new Set();
+    let lives = 7;
+    const renderHangman = () => {
+      mount.innerHTML = `
+        <div class="puzzle-instruction">Deduce the ${puzzleDef.target.length}-letter directive before shield cells deplete:</div>
+        <div class="puzzle-interactive-area">
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span style="font-size:11px;color:var(--text-muted);">SHIELD:</span>
+            ${Array.from({ length: 7 }, (_, i) => `<div style="width:18px;height:10px;border-radius:2px;background:${i < lives ? 'var(--neon-amber)' : '#1e304a'};"></div>`).join('')}
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;padding:8px 0;">
+            ${puzzleDef.target.split('').map(ch => `<div style="width:24px;height:30px;background:#060a12;border-bottom:2px solid var(--neon-cyan);display:flex;align-items:center;justify-content:center;font-weight:bold;color:${guessed.has(ch) ? 'var(--neon-green)' : 'transparent'};">${ch}</div>`).join('')}
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:320px;">
+            ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(k => {
+              const used = guessed.has(k);
+              return `<button class="btn-cyber" style="padding:4px 8px;font-size:11px;${used ? 'opacity:0.3;cursor:not-allowed;' : ''}" data-pk="${k}">${k}</button>`;
+            }).join('')}
+          </div>
+          <button class="btn-cyber btn-cyber-danger" id="proc-hang-reset" style="margin-top:6px;">RESET SHIELD</button>
+        </div>
+      `;
+      mount.querySelector('#proc-hang-reset').onclick = () => {
+        guessed.clear();
+        lives = 7;
+        renderHangman();
+      };
+      mount.querySelectorAll('[data-pk]').forEach(btn => {
+        btn.onclick = () => {
+          const k = btn.dataset.pk;
+          if (guessed.has(k) || lives <= 0) return;
+          guessed.add(k);
+          if (puzzleDef.target.includes(k)) {
+            if (audio) audio.playStep();
+          } else {
+            lives--;
+            if (audio) audio.playError();
+          }
+          if (puzzleDef.target.split('').every(ch => guessed.has(ch))) {
+            onSolved(`Directive deduced: "${puzzleDef.target}"`);
+            return;
+          }
+          renderHangman();
+        };
+      });
+    };
+    renderHangman();
+  }
+
+  // Inline hint drawer
+  const wrap = document.createElement('div');
+  wrap.className = 'terminal-hint-container';
+  wrap.innerHTML = `
+    <button type="button" class="btn-hint-toggle" id="btn-proc-hint"><span class="hint-bulb">💡</span> TACTICAL INTEL HINT</button>
+    <div class="terminal-hint-drawer" id="proc-hint-drawer" style="display:none;">
+      <div class="hint-header">🔒 PROCEDURAL INTEL ADVISORY</div>
+      <div class="hint-text">${puzzleDef.hint}</div>
+    </div>
+  `;
+  const hBtn = wrap.querySelector('#btn-proc-hint');
+  const hDrawer = wrap.querySelector('#proc-hint-drawer');
+  hBtn.onclick = () => {
+    const vis = hDrawer.style.display !== 'none';
+    hDrawer.style.display = vis ? 'none' : 'block';
+    hBtn.classList.toggle('active', !vis);
+    if (audio) audio.playRelayClick();
+  };
+  container.appendChild(wrap);
+}
+
+window.mulberry32 = mulberry32;
+window.getTodayKey = getTodayKey;
+window.getDailySeed = getDailySeed;
+window.generateProceduralSector = generateProceduralSector;
+window.renderProceduralPuzzle = renderProceduralPuzzle;
+
+</script>
+  <script>
 // Inlined: js/audio.js
 /**
  * Cipher Protocol - Procedural Web Audio Engine
@@ -1825,6 +2240,11 @@ class GameState {
     this.crtEnabled = true;
     this.hintsUsed = [];
     this.elapsedSeconds = 0;
+    this.dailyCompletedDate = null;
+    this.dailyStreak = 0;
+    this.dailySolvedNodes = [];
+    this.endlessLevel = 1;
+    this.endlessSolvedNodes = [];
 
     // Initialize node map for 10 sectors
     for (let i = 1; i <= 10; i++) {
@@ -1871,6 +2291,36 @@ class GameState {
     const mins = Math.floor(this.elapsedSeconds / 60);
     const secs = this.elapsedSeconds % 60;
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  isDailyCompletedToday(todayKey) {
+    return this.dailyCompletedDate === todayKey;
+  }
+
+  recordDailyNode(nodeId, todayKey) {
+    if (!this.dailySolvedNodes.includes(nodeId)) {
+      this.dailySolvedNodes.push(nodeId);
+    }
+    if (this.dailySolvedNodes.includes('A') && this.dailySolvedNodes.includes('B')) {
+      if (this.dailyCompletedDate !== todayKey) {
+        this.dailyCompletedDate = todayKey;
+        this.dailyStreak = (this.dailyStreak || 0) + 1;
+      }
+    }
+    this.saveToStorage();
+  }
+
+  recordEndlessNode(nodeId) {
+    if (!this.endlessSolvedNodes.includes(nodeId)) {
+      this.endlessSolvedNodes.push(nodeId);
+    }
+    this.saveToStorage();
+  }
+
+  advanceEndlessLevel() {
+    this.endlessLevel = (this.endlessLevel || 1) + 1;
+    this.endlessSolvedNodes = [];
+    this.saveToStorage();
   }
 
   // --- Mutation Methods ---
@@ -1970,6 +2420,11 @@ class GameState {
       crt_enabled: this.crtEnabled,
       hints_used: this.hintsUsed,
       elapsed_seconds: this.elapsedSeconds,
+      daily_completed_date: this.dailyCompletedDate,
+      daily_streak: this.dailyStreak,
+      daily_solved_nodes: this.dailySolvedNodes,
+      endless_level: this.endlessLevel,
+      endless_solved_nodes: this.endlessSolvedNodes,
       // CamelCase parity support
       unlockedSectors: this.unlockedSectors,
       clearedSectors: this.clearedSectors,
@@ -2051,6 +2506,12 @@ class GameState {
     } else {
       this.elapsedSeconds = 0;
     }
+
+    this.dailyCompletedDate = data.daily_completed_date || null;
+    this.dailyStreak = typeof data.daily_streak === 'number' ? data.daily_streak : 0;
+    this.dailySolvedNodes = Array.isArray(data.daily_solved_nodes) ? data.daily_solved_nodes : [];
+    this.endlessLevel = typeof data.endless_level === 'number' && data.endless_level >= 1 ? data.endless_level : 1;
+    this.endlessSolvedNodes = Array.isArray(data.endless_solved_nodes) ? data.endless_solved_nodes : [];
 
     return true;
   }
@@ -2152,9 +2613,11 @@ class TacticalEngine {
     this.animTime = 0;
     this.lastFrameTime = performance.now();
 
-    // Map cache
+    // Map cache & mode callbacks
     this.currentSectorNum = null;
     this.currentMapData = null;
+    this.customIsNodeSolved = null;
+    this.customIsSectorCleared = null;
 
     // Hover state
     this.hoverRoom = null;
@@ -2271,7 +2734,23 @@ class TacticalEngine {
     return true;
   }
 
+  syncCustomMap(customMapData, isNodeSolvedFn, isSectorClearedFn) {
+    this.currentSectorNum = null;
+    this.currentMapData = customMapData;
+    this.customIsNodeSolved = isNodeSolvedFn;
+    this.customIsSectorCleared = isSectorClearedFn;
+    this.droneX = 400;
+    this.droneY = 180;
+    this.targetX = 400;
+    this.targetY = 180;
+    this.isFlying = false;
+    this.resizeCanvas();
+    this.checkProximity();
+  }
+
   syncSector(sectorNum) {
+    this.customIsNodeSolved = null;
+    this.customIsSectorCleared = null;
     this.currentSectorNum = sectorNum;
     this.currentMapData = window.generateSectorMap(sectorNum);
     this.resizeCanvas();
@@ -2455,7 +2934,9 @@ class TacticalEngine {
     if (map && map.rooms) {
       for (const room of map.rooms) {
         const isHovered = this.hoverRoom && this.hoverRoom.id === room.id;
-        const isSolved = window.gameState.isNodeSolved(secNum, room.node);
+        const isSolved = this.customIsNodeSolved
+          ? this.customIsNodeSolved(room.node)
+          : window.gameState.isNodeSolved(secNum, room.node);
         const dist = Math.hypot(this.droneX - (room.x + room.w / 2), this.droneY - (room.y + room.h / 2));
         const inRange = dist < 120;
 
@@ -2463,7 +2944,9 @@ class TacticalEngine {
         let glowColor = 'rgba(255, 51, 68, 0.15)';
 
         if (room.node === 'T') {
-          const cleared = window.gameState.isSectorCleared(secNum);
+          const cleared = this.customIsSectorCleared
+            ? this.customIsSectorCleared()
+            : window.gameState.isSectorCleared(secNum);
           themeColor = cleared ? '#ff007f' : '#7b2cbf';
           glowColor = cleared ? 'rgba(255, 0, 127, 0.25)' : 'rgba(123, 44, 191, 0.15)';
         } else if (isSolved) {
@@ -2543,7 +3026,9 @@ class TacticalEngine {
         // Status badge
         ctx.font = '9px monospace';
         if (room.node === 'T') {
-          const cleared = window.gameState.isSectorCleared(secNum);
+          const cleared = this.customIsSectorCleared
+            ? this.customIsSectorCleared()
+            : window.gameState.isSectorCleared(secNum);
           ctx.fillStyle = cleared ? '#ff007f' : '#7b2cbf';
           ctx.fillText(cleared ? 'PORTAL ACTIVE' : 'TRANSIT LOCKED', cx, cy + 28);
         } else {
@@ -2593,13 +3078,18 @@ class TacticalEngine {
 
     // 5b. Subtle Waypoint Indicator toward nearest unsolved node (or [T] when cleared)
     if (map && map.rooms && window.gameState) {
-      const cleared = window.gameState.isSectorCleared(secNum);
+      const cleared = this.customIsSectorCleared
+        ? this.customIsSectorCleared()
+        : window.gameState.isSectorCleared(secNum);
       let targetRoom = null;
       let bestDist = Infinity;
       for (const room of map.rooms) {
+        const nodeDone = this.customIsNodeSolved
+          ? this.customIsNodeSolved(room.node)
+          : window.gameState.isNodeSolved(secNum, room.node);
         const wantThis = cleared
-          ? (room.node === 'T' && secNum < 10)
-          : (room.node !== 'T' && !window.gameState.isNodeSolved(secNum, room.node));
+          ? (room.node === 'T' && (this.customIsSectorCleared || secNum < 10))
+          : (room.node !== 'T' && !nodeDone);
         if (!wantThis) continue;
         const d = Math.hypot((room.x + room.w / 2) - this.droneX, (room.y + room.h / 2) - this.droneY);
         if (d < bestDist) {
@@ -3699,6 +4189,9 @@ class TestSuite {
     // 4. State Persistence & Serialization
     this.testGameStatePersistence();
 
+    // 4b. Procedural Daily & Endless Generator
+    this.testProceduralGenerator();
+
     // 5. Zero External Asset & Zero Download Invariant
     this.testZeroExternalDependencies();
 
@@ -3876,6 +4369,18 @@ class TestSuite {
     this.assert("Web Audio Engine - Synthesizer Initialized", Boolean(audio));
     this.assert("Web Audio Engine - Has Key SFX Methods", typeof audio.playStep === 'function' && typeof audio.playRelayClick === 'function' && typeof audio.playSuccess === 'function');
   }
+
+  testProceduralGenerator() {
+    if (typeof generateProceduralSector !== 'function') {
+      this.assert("Procedural Generator - Loaded", false, "generateProceduralSector missing");
+      return;
+    }
+    const d1 = generateProceduralSector(20261127, 'daily', 0);
+    const d2 = generateProceduralSector(20261127, 'daily', 0);
+    this.assert("Procedural Generator - Deterministic Same-Seed Parity", d1.puzzleA.type === d2.puzzleA.type && d1.deckName === d2.deckName);
+    this.assert("Procedural Generator - Distinct A & B Types", d1.puzzleA.type !== d1.puzzleB.type);
+    this.assert("Procedural Generator - Valid Room Geometry", Array.isArray(d1.rooms) && d1.rooms.length === 3);
+  }
 }
 
 // Global exposure
@@ -3943,6 +4448,7 @@ function bootstrapGame() {
   const btnCoachbarSkip = document.getElementById('btn-coachbar-skip');
 
   let missionStarted = state.clearedSectors.length > 0 || state.recoveredLogs.length > 0 || state.elapsedSeconds > 0;
+  let activeMode = 'campaign'; // 'campaign' | 'daily' | 'endless'
 
   // 0. Tactical Engine Initialization & Spatial Drone Exploration
   const canvas = document.getElementById('station-map-canvas');
@@ -3987,25 +4493,24 @@ function bootstrapGame() {
     if (!radarLabel || !dockBtn) return;
 
     if (nearest) {
-      const isCleared = state.isSectorCleared(state.currentSector);
+      const isCleared = activeMode === 'daily'
+        ? (state.dailySolvedNodes.includes('A') && state.dailySolvedNodes.includes('B'))
+        : activeMode === 'endless'
+          ? (state.endlessSolvedNodes.includes('A') && state.endlessSolvedNodes.includes('B'))
+          : state.isSectorCleared(state.currentSector);
       if (nearest.nodeType === 'T') {
         radarLabel.innerHTML = `PROXIMITY: <strong style="color:${isCleared ? 'var(--neon-green)' : 'var(--neon-magenta)'}">[T] TRANSIT AIRLOCK</strong> (${nearest.dist}m)`;
         dockBtn.style.display = isCleared ? 'inline-block' : 'none';
         dockBtn.textContent = 'ENGAGE AIRLOCK (E)';
         dockBtn.onclick = () => {
-          audio.init();
-          audio.playSuccess();
-          if (state.currentSector < 10) {
-            const next = state.currentSector + 1;
-            state.unlockSector(next);
-            state.currentSector = next;
-            state.saveToStorage();
-            updateSectorTabs();
-            renderCurrentSector();
-          }
+          window.onNodeInteract('T');
         };
       } else {
-        const isSolved = state.isNodeSolved(state.currentSector, nearest.nodeType);
+        const isSolved = activeMode === 'daily'
+          ? state.dailySolvedNodes.includes(nearest.nodeType)
+          : activeMode === 'endless'
+            ? state.endlessSolvedNodes.includes(nearest.nodeType)
+            : state.isNodeSolved(state.currentSector, nearest.nodeType);
         radarLabel.innerHTML = `PROXIMITY: <strong style="color:${isSolved ? 'var(--neon-green)' : 'var(--neon-amber)'}">TERMINAL [${nearest.nodeType}] — ${nearest.name}</strong> (${nearest.dist}m)`;
         dockBtn.style.display = 'inline-block';
         dockBtn.textContent = `DOCK TERMINAL [${nearest.nodeType}] (E)`;
@@ -4020,9 +4525,24 @@ function bootstrapGame() {
   // Node interaction trigger (from clicking room on canvas or pressing E)
   window.onNodeInteract = (nodeType) => {
     if (nodeType === 'T') {
-      if (state.isSectorCleared(state.currentSector) && state.currentSector < 10) {
+      if (activeMode === 'endless' && state.endlessSolvedNodes.includes('A') && state.endlessSolvedNodes.includes('B')) {
         audio.init();
         audio.playSuccess();
+        activeDockedNode = null;
+        state.advanceEndlessLevel();
+        updateSectorTabs();
+        renderCurrentSector();
+      } else if (activeMode === 'daily' && state.dailySolvedNodes.includes('A') && state.dailySolvedNodes.includes('B')) {
+        audio.init();
+        audio.playSuccess();
+        activeDockedNode = null;
+        activeMode = 'campaign';
+        updateSectorTabs();
+        renderCurrentSector();
+      } else if (activeMode === 'campaign' && state.isSectorCleared(state.currentSector) && state.currentSector < 10) {
+        audio.init();
+        audio.playSuccess();
+        activeDockedNode = null;
         const next = state.currentSector + 1;
         state.unlockSector(next);
         state.currentSector = next;
@@ -4107,7 +4627,7 @@ function bootstrapGame() {
     for (let s = 1; s <= 10; s++) {
       const isUnlocked = state.isSectorUnlocked(s);
       const isCleared = state.isSectorCleared(s);
-      const isActive = current === s;
+      const isActive = activeMode === 'campaign' && current === s;
 
       const tab = document.createElement('button');
       tab.className = `sector-tab-btn ${isActive ? 'active' : ''} ${isCleared ? 'cleared' : ''} ${isUnlocked ? '' : 'locked'}`;
@@ -4119,6 +4639,7 @@ function bootstrapGame() {
         tab.onclick = () => {
           audio.init();
           audio.playRelayClick();
+          activeMode = 'campaign';
           activeDockedNode = null;
           state.currentSector = s;
           state.saveToStorage();
@@ -4129,13 +4650,164 @@ function bootstrapGame() {
       sectorsTabsBar.appendChild(tab);
     }
 
+    // Daily Challenge Tab
+    const dailyDone = window.getTodayKey && state.isDailyCompletedToday(window.getTodayKey());
+    const dailyTab = document.createElement('button');
+    dailyTab.className = `sector-tab-btn ${activeMode === 'daily' ? 'active' : ''} ${dailyDone ? 'cleared' : ''}`;
+    dailyTab.style.borderColor = activeMode === 'daily' ? 'var(--neon-amber)' : '';
+    dailyTab.innerHTML = `<span>${dailyDone ? '✔' : '📅'}</span> <span>DAILY${state.dailyStreak > 0 ? ` (${state.dailyStreak}🔥)` : ''}</span>`;
+    dailyTab.onclick = () => {
+      audio.init();
+      audio.playRelayClick();
+      activeMode = 'daily';
+      activeDockedNode = null;
+      updateSectorTabs();
+      renderCurrentSector();
+    };
+    sectorsTabsBar.appendChild(dailyTab);
+
+    // Endless Procedural Tab
+    const endlessTab = document.createElement('button');
+    endlessTab.className = `sector-tab-btn ${activeMode === 'endless' ? 'active' : ''}`;
+    endlessTab.style.borderColor = activeMode === 'endless' ? 'var(--neon-magenta)' : '';
+    endlessTab.innerHTML = `<span>∞</span> <span>ENDLESS #${state.endlessLevel}</span>`;
+    endlessTab.onclick = () => {
+      audio.init();
+      audio.playRelayClick();
+      activeMode = 'endless';
+      activeDockedNode = null;
+      updateSectorTabs();
+      renderCurrentSector();
+    };
+    sectorsTabsBar.appendChild(endlessTab);
+
     // Global Stats
     const totalCleared = state.clearedSectors.length;
     headerClearedCount.textContent = `${totalCleared} / 10`;
   };
 
-  // 3. Render Current Sector
+  // 3. Render Current Sector (Campaign, Daily, or Endless)
   const renderCurrentSector = () => {
+    if (activeMode !== 'campaign' && window.generateProceduralSector) {
+      const isDaily = activeMode === 'daily';
+      const seed = isDaily ? window.getDailySeed() : (100000 + state.endlessLevel * 7919);
+      const proc = window.generateProceduralSector(seed, activeMode, isDaily ? 0 : state.endlessLevel);
+      const solvedList = isDaily ? state.dailySolvedNodes : state.endlessSolvedNodes;
+      const aSolved = solvedList.includes('A');
+      const bSolved = solvedList.includes('B');
+      const isCleared = aSolved && bSolved;
+
+      heroTitle.textContent = `${proc.title} // ${proc.deckName}`;
+      heroBadge.textContent = proc.badge;
+      heroLore.textContent = proc.lore;
+      heroStatus.className = `hero-status-pill ${isCleared ? 'cleared' : 'active'}`;
+      heroStatus.textContent = isCleared ? '✔ SECTOR CLEARED' : 'IN PROGRESS';
+
+      deckContainer.innerHTML = '';
+      if (activeDockedNode === 'A' || activeDockedNode === 'B') {
+        const node = activeDockedNode;
+        const solved = solvedList.includes(node);
+        const pDef = node === 'A' ? proc.puzzleA : proc.puzzleB;
+        const card = document.createElement('div');
+        card.className = `terminal-card ${solved ? 'solved-card' : 'active-focus'}`;
+        card.dataset.node = node;
+        card.style.gridColumn = '1 / -1';
+        card.innerHTML = `
+          <div class="card-top-bar">
+            <div class="card-title-group">
+              <div class="node-chip" ${node === 'B' ? 'style="border-color:var(--neon-amber);color:var(--neon-amber);"' : ''}>${node}</div>
+              <span class="card-title-text">${node === 'A' ? proc.rooms[0].name : proc.rooms[1].name}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="card-status-badge ${solved ? 'solved' : 'locked'}">${solved ? '✔ CLEARED' : '🔒 LOCKED'}</span>
+              <button class="btn-undock" id="btn-undock-proc">⏏ UNDOCK / ROAM</button>
+            </div>
+          </div>
+          <div class="card-content-body" id="term-proc-body"></div>
+        `;
+        deckContainer.appendChild(card);
+        card.querySelector('#btn-undock-proc').onclick = () => {
+          audio.init();
+          audio.playRelayClick();
+          activeDockedNode = null;
+          renderCurrentSector();
+        };
+        const body = card.querySelector('#term-proc-body');
+        if (solved) {
+          body.innerHTML = `<div class="solved-intel-banner"><strong>✔ NODE [${node}] DECRYPTED!</strong></div>`;
+        } else {
+          window.renderProceduralPuzzle(pDef, body, puzzleManager, (msg) => {
+            audio.playSuccess();
+            if (engine) engine.spawnCelebration(engine.droneX, engine.droneY);
+            if (isDaily) state.recordDailyNode(node, window.getTodayKey());
+            else state.recordEndlessNode(node);
+            state.statusMessage = msg;
+            updateSectorTabs();
+            renderCurrentSector();
+          });
+        }
+      } else {
+        deckContainer.innerHTML = `
+          <div class="standby-roam-card" style="grid-column:1 / -1;">
+            <div class="standby-icon-wrap">${isDaily ? '📅' : '∞'}</div>
+            <div class="standby-title">${isDaily ? 'DAILY CIPHER CHALLENGE' : `ENDLESS SECTOR #${state.endlessLevel}`}</div>
+            <div class="standby-desc">Click a node on the map or below to dock and decrypt.</div>
+            <div class="standby-nodes-status">
+              <div class="standby-node-chip clickable-chip ${aSolved ? 'solved' : 'unlocked'}" data-proc-dock="A">
+                <strong>[A]</strong> ${proc.rooms[0].label}: ${aSolved ? '✔ DECRYPTED' : '▶ DOCK'}
+              </div>
+              <div class="standby-node-chip clickable-chip ${bSolved ? 'solved' : 'unlocked'}" data-proc-dock="B">
+                <strong>[B]</strong> ${proc.rooms[1].label}: ${bSolved ? '✔ DECRYPTED' : '▶ DOCK'}
+              </div>
+            </div>
+          </div>
+        `;
+        deckContainer.querySelectorAll('[data-proc-dock]').forEach(ch => {
+          ch.onclick = () => focusTerminalCard(ch.dataset.procDock);
+        });
+      }
+
+      if (isCleared) {
+        transitBar.style.display = 'flex';
+        if (isDaily) {
+          transitText.textContent = `★ DAILY CIPHER CLEARED! STREAK: ${state.dailyStreak} DAY(S)`;
+          transitBtn.textContent = 'RETURN TO CAMPAIGN ▶';
+          transitBtn.onclick = () => {
+            audio.init();
+            audio.playSuccess();
+            activeDockedNode = null;
+            activeMode = 'campaign';
+            updateSectorTabs();
+            renderCurrentSector();
+          };
+        } else {
+          transitText.textContent = `★ ENDLESS SECTOR #${state.endlessLevel} CLEARED!`;
+          transitBtn.textContent = `WARP TO ENDLESS #${state.endlessLevel + 1} ▶`;
+          transitBtn.onclick = () => {
+            audio.init();
+            audio.playSuccess();
+            activeDockedNode = null;
+            state.advanceEndlessLevel();
+            updateSectorTabs();
+            renderCurrentSector();
+          };
+        }
+      } else {
+        transitBar.style.display = 'none';
+      }
+
+      const heroDeckName = document.getElementById('hero-deck-name');
+      if (heroDeckName) heroDeckName.textContent = proc.deckName;
+      if (engine) {
+        engine.syncCustomMap(
+          proc,
+          (n) => solvedList.includes(n),
+          () => isCleared
+        );
+      }
+      return;
+    }
+
     const s = state.currentSector;
     const data = SECTOR_DATA[s];
     const isCleared = state.isSectorCleared(s);

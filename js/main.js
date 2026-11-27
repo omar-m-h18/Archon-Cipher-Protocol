@@ -53,6 +53,7 @@ function bootstrapGame() {
   const btnCoachbarSkip = document.getElementById('btn-coachbar-skip');
 
   let missionStarted = state.clearedSectors.length > 0 || state.recoveredLogs.length > 0 || state.elapsedSeconds > 0;
+  let activeMode = 'campaign'; // 'campaign' | 'daily' | 'endless'
 
   // 0. Tactical Engine Initialization & Spatial Drone Exploration
   const canvas = document.getElementById('station-map-canvas');
@@ -97,25 +98,24 @@ function bootstrapGame() {
     if (!radarLabel || !dockBtn) return;
 
     if (nearest) {
-      const isCleared = state.isSectorCleared(state.currentSector);
+      const isCleared = activeMode === 'daily'
+        ? (state.dailySolvedNodes.includes('A') && state.dailySolvedNodes.includes('B'))
+        : activeMode === 'endless'
+          ? (state.endlessSolvedNodes.includes('A') && state.endlessSolvedNodes.includes('B'))
+          : state.isSectorCleared(state.currentSector);
       if (nearest.nodeType === 'T') {
         radarLabel.innerHTML = `PROXIMITY: <strong style="color:${isCleared ? 'var(--neon-green)' : 'var(--neon-magenta)'}">[T] TRANSIT AIRLOCK</strong> (${nearest.dist}m)`;
         dockBtn.style.display = isCleared ? 'inline-block' : 'none';
         dockBtn.textContent = 'ENGAGE AIRLOCK (E)';
         dockBtn.onclick = () => {
-          audio.init();
-          audio.playSuccess();
-          if (state.currentSector < 10) {
-            const next = state.currentSector + 1;
-            state.unlockSector(next);
-            state.currentSector = next;
-            state.saveToStorage();
-            updateSectorTabs();
-            renderCurrentSector();
-          }
+          window.onNodeInteract('T');
         };
       } else {
-        const isSolved = state.isNodeSolved(state.currentSector, nearest.nodeType);
+        const isSolved = activeMode === 'daily'
+          ? state.dailySolvedNodes.includes(nearest.nodeType)
+          : activeMode === 'endless'
+            ? state.endlessSolvedNodes.includes(nearest.nodeType)
+            : state.isNodeSolved(state.currentSector, nearest.nodeType);
         radarLabel.innerHTML = `PROXIMITY: <strong style="color:${isSolved ? 'var(--neon-green)' : 'var(--neon-amber)'}">TERMINAL [${nearest.nodeType}] — ${nearest.name}</strong> (${nearest.dist}m)`;
         dockBtn.style.display = 'inline-block';
         dockBtn.textContent = `DOCK TERMINAL [${nearest.nodeType}] (E)`;
@@ -130,9 +130,24 @@ function bootstrapGame() {
   // Node interaction trigger (from clicking room on canvas or pressing E)
   window.onNodeInteract = (nodeType) => {
     if (nodeType === 'T') {
-      if (state.isSectorCleared(state.currentSector) && state.currentSector < 10) {
+      if (activeMode === 'endless' && state.endlessSolvedNodes.includes('A') && state.endlessSolvedNodes.includes('B')) {
         audio.init();
         audio.playSuccess();
+        activeDockedNode = null;
+        state.advanceEndlessLevel();
+        updateSectorTabs();
+        renderCurrentSector();
+      } else if (activeMode === 'daily' && state.dailySolvedNodes.includes('A') && state.dailySolvedNodes.includes('B')) {
+        audio.init();
+        audio.playSuccess();
+        activeDockedNode = null;
+        activeMode = 'campaign';
+        updateSectorTabs();
+        renderCurrentSector();
+      } else if (activeMode === 'campaign' && state.isSectorCleared(state.currentSector) && state.currentSector < 10) {
+        audio.init();
+        audio.playSuccess();
+        activeDockedNode = null;
         const next = state.currentSector + 1;
         state.unlockSector(next);
         state.currentSector = next;
@@ -217,7 +232,7 @@ function bootstrapGame() {
     for (let s = 1; s <= 10; s++) {
       const isUnlocked = state.isSectorUnlocked(s);
       const isCleared = state.isSectorCleared(s);
-      const isActive = current === s;
+      const isActive = activeMode === 'campaign' && current === s;
 
       const tab = document.createElement('button');
       tab.className = `sector-tab-btn ${isActive ? 'active' : ''} ${isCleared ? 'cleared' : ''} ${isUnlocked ? '' : 'locked'}`;
@@ -229,6 +244,7 @@ function bootstrapGame() {
         tab.onclick = () => {
           audio.init();
           audio.playRelayClick();
+          activeMode = 'campaign';
           activeDockedNode = null;
           state.currentSector = s;
           state.saveToStorage();
@@ -239,13 +255,164 @@ function bootstrapGame() {
       sectorsTabsBar.appendChild(tab);
     }
 
+    // Daily Challenge Tab
+    const dailyDone = window.getTodayKey && state.isDailyCompletedToday(window.getTodayKey());
+    const dailyTab = document.createElement('button');
+    dailyTab.className = `sector-tab-btn ${activeMode === 'daily' ? 'active' : ''} ${dailyDone ? 'cleared' : ''}`;
+    dailyTab.style.borderColor = activeMode === 'daily' ? 'var(--neon-amber)' : '';
+    dailyTab.innerHTML = `<span>${dailyDone ? '✔' : '📅'}</span> <span>DAILY${state.dailyStreak > 0 ? ` (${state.dailyStreak}🔥)` : ''}</span>`;
+    dailyTab.onclick = () => {
+      audio.init();
+      audio.playRelayClick();
+      activeMode = 'daily';
+      activeDockedNode = null;
+      updateSectorTabs();
+      renderCurrentSector();
+    };
+    sectorsTabsBar.appendChild(dailyTab);
+
+    // Endless Procedural Tab
+    const endlessTab = document.createElement('button');
+    endlessTab.className = `sector-tab-btn ${activeMode === 'endless' ? 'active' : ''}`;
+    endlessTab.style.borderColor = activeMode === 'endless' ? 'var(--neon-magenta)' : '';
+    endlessTab.innerHTML = `<span>∞</span> <span>ENDLESS #${state.endlessLevel}</span>`;
+    endlessTab.onclick = () => {
+      audio.init();
+      audio.playRelayClick();
+      activeMode = 'endless';
+      activeDockedNode = null;
+      updateSectorTabs();
+      renderCurrentSector();
+    };
+    sectorsTabsBar.appendChild(endlessTab);
+
     // Global Stats
     const totalCleared = state.clearedSectors.length;
     headerClearedCount.textContent = `${totalCleared} / 10`;
   };
 
-  // 3. Render Current Sector
+  // 3. Render Current Sector (Campaign, Daily, or Endless)
   const renderCurrentSector = () => {
+    if (activeMode !== 'campaign' && window.generateProceduralSector) {
+      const isDaily = activeMode === 'daily';
+      const seed = isDaily ? window.getDailySeed() : (100000 + state.endlessLevel * 7919);
+      const proc = window.generateProceduralSector(seed, activeMode, isDaily ? 0 : state.endlessLevel);
+      const solvedList = isDaily ? state.dailySolvedNodes : state.endlessSolvedNodes;
+      const aSolved = solvedList.includes('A');
+      const bSolved = solvedList.includes('B');
+      const isCleared = aSolved && bSolved;
+
+      heroTitle.textContent = `${proc.title} // ${proc.deckName}`;
+      heroBadge.textContent = proc.badge;
+      heroLore.textContent = proc.lore;
+      heroStatus.className = `hero-status-pill ${isCleared ? 'cleared' : 'active'}`;
+      heroStatus.textContent = isCleared ? '✔ SECTOR CLEARED' : 'IN PROGRESS';
+
+      deckContainer.innerHTML = '';
+      if (activeDockedNode === 'A' || activeDockedNode === 'B') {
+        const node = activeDockedNode;
+        const solved = solvedList.includes(node);
+        const pDef = node === 'A' ? proc.puzzleA : proc.puzzleB;
+        const card = document.createElement('div');
+        card.className = `terminal-card ${solved ? 'solved-card' : 'active-focus'}`;
+        card.dataset.node = node;
+        card.style.gridColumn = '1 / -1';
+        card.innerHTML = `
+          <div class="card-top-bar">
+            <div class="card-title-group">
+              <div class="node-chip" ${node === 'B' ? 'style="border-color:var(--neon-amber);color:var(--neon-amber);"' : ''}>${node}</div>
+              <span class="card-title-text">${node === 'A' ? proc.rooms[0].name : proc.rooms[1].name}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="card-status-badge ${solved ? 'solved' : 'locked'}">${solved ? '✔ CLEARED' : '🔒 LOCKED'}</span>
+              <button class="btn-undock" id="btn-undock-proc">⏏ UNDOCK / ROAM</button>
+            </div>
+          </div>
+          <div class="card-content-body" id="term-proc-body"></div>
+        `;
+        deckContainer.appendChild(card);
+        card.querySelector('#btn-undock-proc').onclick = () => {
+          audio.init();
+          audio.playRelayClick();
+          activeDockedNode = null;
+          renderCurrentSector();
+        };
+        const body = card.querySelector('#term-proc-body');
+        if (solved) {
+          body.innerHTML = `<div class="solved-intel-banner"><strong>✔ NODE [${node}] DECRYPTED!</strong></div>`;
+        } else {
+          window.renderProceduralPuzzle(pDef, body, puzzleManager, (msg) => {
+            audio.playSuccess();
+            if (engine) engine.spawnCelebration(engine.droneX, engine.droneY);
+            if (isDaily) state.recordDailyNode(node, window.getTodayKey());
+            else state.recordEndlessNode(node);
+            state.statusMessage = msg;
+            updateSectorTabs();
+            renderCurrentSector();
+          });
+        }
+      } else {
+        deckContainer.innerHTML = `
+          <div class="standby-roam-card" style="grid-column:1 / -1;">
+            <div class="standby-icon-wrap">${isDaily ? '📅' : '∞'}</div>
+            <div class="standby-title">${isDaily ? 'DAILY CIPHER CHALLENGE' : `ENDLESS SECTOR #${state.endlessLevel}`}</div>
+            <div class="standby-desc">Click a node on the map or below to dock and decrypt.</div>
+            <div class="standby-nodes-status">
+              <div class="standby-node-chip clickable-chip ${aSolved ? 'solved' : 'unlocked'}" data-proc-dock="A">
+                <strong>[A]</strong> ${proc.rooms[0].label}: ${aSolved ? '✔ DECRYPTED' : '▶ DOCK'}
+              </div>
+              <div class="standby-node-chip clickable-chip ${bSolved ? 'solved' : 'unlocked'}" data-proc-dock="B">
+                <strong>[B]</strong> ${proc.rooms[1].label}: ${bSolved ? '✔ DECRYPTED' : '▶ DOCK'}
+              </div>
+            </div>
+          </div>
+        `;
+        deckContainer.querySelectorAll('[data-proc-dock]').forEach(ch => {
+          ch.onclick = () => focusTerminalCard(ch.dataset.procDock);
+        });
+      }
+
+      if (isCleared) {
+        transitBar.style.display = 'flex';
+        if (isDaily) {
+          transitText.textContent = `★ DAILY CIPHER CLEARED! STREAK: ${state.dailyStreak} DAY(S)`;
+          transitBtn.textContent = 'RETURN TO CAMPAIGN ▶';
+          transitBtn.onclick = () => {
+            audio.init();
+            audio.playSuccess();
+            activeDockedNode = null;
+            activeMode = 'campaign';
+            updateSectorTabs();
+            renderCurrentSector();
+          };
+        } else {
+          transitText.textContent = `★ ENDLESS SECTOR #${state.endlessLevel} CLEARED!`;
+          transitBtn.textContent = `WARP TO ENDLESS #${state.endlessLevel + 1} ▶`;
+          transitBtn.onclick = () => {
+            audio.init();
+            audio.playSuccess();
+            activeDockedNode = null;
+            state.advanceEndlessLevel();
+            updateSectorTabs();
+            renderCurrentSector();
+          };
+        }
+      } else {
+        transitBar.style.display = 'none';
+      }
+
+      const heroDeckName = document.getElementById('hero-deck-name');
+      if (heroDeckName) heroDeckName.textContent = proc.deckName;
+      if (engine) {
+        engine.syncCustomMap(
+          proc,
+          (n) => solvedList.includes(n),
+          () => isCleared
+        );
+      }
+      return;
+    }
+
     const s = state.currentSector;
     const data = SECTOR_DATA[s];
     const isCleared = state.isSectorCleared(s);

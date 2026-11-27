@@ -27,9 +27,11 @@ class TacticalEngine {
     this.animTime = 0;
     this.lastFrameTime = performance.now();
 
-    // Map cache
+    // Map cache & mode callbacks
     this.currentSectorNum = null;
     this.currentMapData = null;
+    this.customIsNodeSolved = null;
+    this.customIsSectorCleared = null;
 
     // Hover state
     this.hoverRoom = null;
@@ -146,7 +148,23 @@ class TacticalEngine {
     return true;
   }
 
+  syncCustomMap(customMapData, isNodeSolvedFn, isSectorClearedFn) {
+    this.currentSectorNum = null;
+    this.currentMapData = customMapData;
+    this.customIsNodeSolved = isNodeSolvedFn;
+    this.customIsSectorCleared = isSectorClearedFn;
+    this.droneX = 400;
+    this.droneY = 180;
+    this.targetX = 400;
+    this.targetY = 180;
+    this.isFlying = false;
+    this.resizeCanvas();
+    this.checkProximity();
+  }
+
   syncSector(sectorNum) {
+    this.customIsNodeSolved = null;
+    this.customIsSectorCleared = null;
     this.currentSectorNum = sectorNum;
     this.currentMapData = window.generateSectorMap(sectorNum);
     this.resizeCanvas();
@@ -330,7 +348,9 @@ class TacticalEngine {
     if (map && map.rooms) {
       for (const room of map.rooms) {
         const isHovered = this.hoverRoom && this.hoverRoom.id === room.id;
-        const isSolved = window.gameState.isNodeSolved(secNum, room.node);
+        const isSolved = this.customIsNodeSolved
+          ? this.customIsNodeSolved(room.node)
+          : window.gameState.isNodeSolved(secNum, room.node);
         const dist = Math.hypot(this.droneX - (room.x + room.w / 2), this.droneY - (room.y + room.h / 2));
         const inRange = dist < 120;
 
@@ -338,7 +358,9 @@ class TacticalEngine {
         let glowColor = 'rgba(255, 51, 68, 0.15)';
 
         if (room.node === 'T') {
-          const cleared = window.gameState.isSectorCleared(secNum);
+          const cleared = this.customIsSectorCleared
+            ? this.customIsSectorCleared()
+            : window.gameState.isSectorCleared(secNum);
           themeColor = cleared ? '#ff007f' : '#7b2cbf';
           glowColor = cleared ? 'rgba(255, 0, 127, 0.25)' : 'rgba(123, 44, 191, 0.15)';
         } else if (isSolved) {
@@ -418,7 +440,9 @@ class TacticalEngine {
         // Status badge
         ctx.font = '9px monospace';
         if (room.node === 'T') {
-          const cleared = window.gameState.isSectorCleared(secNum);
+          const cleared = this.customIsSectorCleared
+            ? this.customIsSectorCleared()
+            : window.gameState.isSectorCleared(secNum);
           ctx.fillStyle = cleared ? '#ff007f' : '#7b2cbf';
           ctx.fillText(cleared ? 'PORTAL ACTIVE' : 'TRANSIT LOCKED', cx, cy + 28);
         } else {
@@ -468,13 +492,18 @@ class TacticalEngine {
 
     // 5b. Subtle Waypoint Indicator toward nearest unsolved node (or [T] when cleared)
     if (map && map.rooms && window.gameState) {
-      const cleared = window.gameState.isSectorCleared(secNum);
+      const cleared = this.customIsSectorCleared
+        ? this.customIsSectorCleared()
+        : window.gameState.isSectorCleared(secNum);
       let targetRoom = null;
       let bestDist = Infinity;
       for (const room of map.rooms) {
+        const nodeDone = this.customIsNodeSolved
+          ? this.customIsNodeSolved(room.node)
+          : window.gameState.isNodeSolved(secNum, room.node);
         const wantThis = cleared
-          ? (room.node === 'T' && secNum < 10)
-          : (room.node !== 'T' && !window.gameState.isNodeSolved(secNum, room.node));
+          ? (room.node === 'T' && (this.customIsSectorCleared || secNum < 10))
+          : (room.node !== 'T' && !nodeDone);
         if (!wantThis) continue;
         const d = Math.hypot((room.x + room.w / 2) - this.droneX, (room.y + room.h / 2) - this.droneY);
         if (d < bestDist) {
