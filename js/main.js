@@ -184,7 +184,8 @@ function bootstrapGame() {
   updateTelemetryHUD();
 
   setInterval(() => {
-    if (missionStarted && !state.gameWon && !document.hidden) {
+    const inOnboardingGrace = tutorialActive && state.currentSector === 1;
+    if (missionStarted && !state.gameWon && !document.hidden && !inOnboardingGrace) {
       state.elapsedSeconds = (state.elapsedSeconds || 0) + 1;
       updateTelemetryHUD();
       if (state.elapsedSeconds % 10 === 0) state.saveToStorage();
@@ -651,10 +652,13 @@ function bootstrapGame() {
 
   const renderCoachbar = () => {
     if (!coachbar || !coachbarPill || !coachbarText) return;
+    document.body.classList.toggle('onboarding-minimal', tutorialActive);
     if (!tutorialActive) {
       coachbar.style.display = 'none';
+      delete document.body.dataset.onboardingStep;
       return;
     }
+    document.body.dataset.onboardingStep = String(tutorialStep);
     coachbar.style.display = 'flex';
     coachbarPill.textContent = `TUTORIAL ${tutorialStep}/3`;
     if (tutorialStep === 1) {
@@ -844,7 +848,7 @@ function bootstrapGame() {
     });
   }
 
-  // First-run mission briefing overlay (gates timer until player clicks Launch)
+  // First-run live entry (R2: drop straight into Sector 01 instead of blocking modal)
   const beginMissionFlow = () => {
     missionStarted = true;
     if (startBriefingModal) startBriefingModal.classList.remove('active');
@@ -853,16 +857,14 @@ function bootstrapGame() {
     }
   };
 
-  if (!missionStarted && startBriefingModal && btnLaunchMission) {
-    startBriefingModal.classList.add('active');
+  if (btnLaunchMission) {
     btnLaunchMission.onclick = () => {
       audio.init();
       audio.playSuccess();
       beginMissionFlow();
     };
-  } else {
-    beginMissionFlow();
   }
+  beginMissionFlow();
 }
 
 // Guaranteed Bulletproof Execution
