@@ -1076,10 +1076,17 @@ body {
 /* Progressive HUD Disclosure during Onboarding (R3/R4) */
 body.onboarding-minimal #sectors-tabs-bar,
 body.onboarding-minimal .hud-telemetry-extra,
+body.onboarding-minimal #btn-tutorial,
 body.onboarding-minimal #btn-guide,
 body.onboarding-minimal #btn-crt,
-body.onboarding-minimal #system-menu-dropdown {
+body.onboarding-minimal #system-menu-dropdown,
+body.onboarding-minimal .hero-lore,
+body.onboarding-minimal .hero-deck-tag,
+body.onboarding-minimal .hero-badge-wrap {
   display: none !important;
+}
+body.onboarding-minimal .sector-hero-card {
+  padding: 10px 16px;
 }
 body.onboarding-minimal[data-onboarding-step="1"] .logs-archive-panel,
 body.onboarding-minimal[data-onboarding-step="2"] .logs-archive-panel {
@@ -1091,8 +1098,11 @@ body.onboarding-minimal[data-onboarding-step="2"] .logs-archive-panel {
   50% { box-shadow: 0 0 16px 2px rgba(0, 240, 255, 0.45); }
 }
 body.onboarding-minimal #btn-dock-action,
-body.onboarding-minimal #btn-transit-jump {
+body.onboarding-minimal #btn-transit-jump,
+body.onboarding-minimal[data-onboarding-step="1"] [data-quick-dock="A"],
+body.onboarding-minimal[data-onboarding-step="3"] [data-quick-dock="B"] {
   animation: tutSpotlightPulse 1.4s infinite;
+  border-color: var(--neon-cyan);
 }
 
 
